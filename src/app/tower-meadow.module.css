@@ -1,0 +1,179 @@
+.host {
+  position: relative;
+  z-index: 1;
+}
+
+.host[data-overlap] {
+  margin-top: -100vh;
+  margin-top: -100svh;
+}
+
+.host[data-overlap]:not([data-entered]) .stage {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  background: #322033;
+  color: #fff3df;
+}
+
+.land, .mist, .shade, .afterglow, .motes, .dusk, .sweep {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.land {
+  background: #726478 url("/tower-meadow.webp") 55% 46% / cover no-repeat;
+  transform-origin: 62% 52%;
+}
+
+.mist {
+  background: radial-gradient(ellipse at 63% 40%, #ffdacae0 4%, #d7bdcfba 18%, #d9bac245 43%, transparent 73%);
+  opacity: 0;
+}
+
+.portrait {
+  position: absolute;
+  bottom: -10%;
+  right: -1%;
+  height: min(89%, 76vw);
+  aspect-ratio: 856 / 1280;
+  transform-origin: 44% 80%;
+  pointer-events: none;
+}
+
+.figure, .locks {
+  position: absolute;
+  inset: 0;
+  background: url("/rapunzel.webp") center / 100% 100% no-repeat;
+}
+
+/* Only the loose, rightward locks bend. Both pieces meet at the pivot. */
+.figure { clip-path: polygon(0 0, 100% 0, 100% 15%, 52% 15%, 52% 44%, 100% 44%, 100% 100%, 0 100%); }
+.locks {
+  clip-path: inset(15% 0 56% 51.9%);
+  transform-origin: 52% 26%;
+}
+.host[data-playing] .locks { animation: breeze 4.6s ease-in-out infinite alternate; }
+@keyframes breeze {
+  from { transform: skewY(-1.25deg) scaleX(.997); }
+  to { transform: skewY(1.45deg) scaleX(1.008); }
+}
+
+.shade {
+  background:
+    linear-gradient(90deg, #1a102872 0%, #26192d40 31%, transparent 58%),
+    linear-gradient(0deg, #2113266e, transparent 30%, transparent 78%, #2016271a);
+}
+
+.afterglow {
+  display: none;
+  overflow: hidden;
+  background: #211222 url("/beginning-nebula.webp") center / cover;
+}
+.host[data-overlap] .afterglow { display: block; }
+.afterglow::before {
+  content: "";
+  position: absolute;
+  top: 35.5%;
+  left: 50%;
+  width: max(225vw, 290vh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, #fffae6 0%, #ffedc1 12%, #ecc18d 23%, #cc8f6166 43%, transparent 65%);
+}
+
+.heading {
+  position: absolute;
+  top: clamp(1.5rem, 4.6vh, 3rem);
+  left: clamp(1.4rem, 3.9vw, 4.5rem);
+  right: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: #f4dbb2;
+  text-shadow: 0 1px 8px #1c1227;
+}
+.heading svg { flex-shrink: 0; }
+.heading h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: .95rem;
+  font: 400 .68rem/1.6 Arial, sans-serif;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #fff0e4;
+}
+.heading h2 span { white-space: nowrap; color: #f2d3a1; }
+.heading h2 i { flex: 0 0 1.6rem; height: 1px; background: #ead1a891; }
+
+.narration {
+  position: absolute;
+  left: clamp(1.5rem, 8vw, 10rem);
+  top: 49%;
+  translate: 0 -40%;
+  width: 48%;
+  display: grid;
+  align-items: center;
+}
+.narration p {
+  grid-area: 1/1;
+  margin: 0;
+  max-width: 15ch;
+  font: 400 clamp(2.8rem, 5.1vw, 6rem)/1.04 Baskerville, "Baskerville Old Face", "Times New Roman", serif;
+  letter-spacing: -.045em;
+  text-shadow: 0 2px 24px #20132170;
+}
+.narration em {
+  display: block;
+  font-family: Baskerville, "Times New Roman", serif;
+  color: #f5d6a2;
+}
+.dusk { opacity: 0; background: linear-gradient(135deg, #392437, #37212f 50%, #68432d); }
+.sweep { transform-origin: 48% 68%; }
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .land { background-position: 58% 50%; }
+  .afterglow::before { top: 34.5%; }
+  .portrait { height: min(65%, 115vw); right: -12%; bottom: 7%; }
+  .shade {
+    background: linear-gradient(0deg, #26182eee 2%, #27182fa3 20%, transparent 48%),
+      linear-gradient(180deg, #28192d9c, transparent 25%);
+  }
+  .heading { gap: .6rem; }
+  .heading h2 { font-size: .62rem; gap: .65rem; letter-spacing: .15em; max-width: 30rem; }
+  .heading h2 i { flex-basis: 1rem; }
+  .narration { left: 7%; top: auto; bottom: 8%; width: 88%; translate: none; }
+  .narration p { font-size: clamp(2.5rem, 8.2vw, 4.3rem); max-width: 16ch; }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .afterglow::before { top: 30%; }
+  .heading { top: 1rem; }
+  .narration p { font-size: clamp(2rem, 8.6vh, 3rem); }
+}
+
+/* Static reading order also covers first paint and disabled scripting. */
+.host:not([data-overlap]) .stage { min-height: 100svh; height: auto; }
+.host:not([data-overlap]) .narration {
+  position: relative; left: auto; top: auto; bottom: auto; translate: none;
+  margin-left: clamp(1.5rem, 8vw, 10rem); padding: 33svh 0 12svh; gap: 2rem;
+}
+.host:not([data-overlap]) .narration p { grid-area: auto; }
+.host:not([data-overlap]) .narration p + p { font-size: clamp(1.85rem, 3.1vw, 3.8rem); }
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .host:not([data-overlap]) .narration { margin-left: 7%; padding: 65svh 0 3rem; gap: 1rem; }
+  .host:not([data-overlap]) .portrait { top: 17svh; bottom: auto; height: min(63svh, 110vw); }
+}

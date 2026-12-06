@@ -1,0 +1,101 @@
+.host { position: relative; z-index: 2; }
+.host[data-animated] { margin-top: -100vh; margin-top: -100svh; }
+.host[data-animated]:not([data-entered]) .stage { visibility: hidden; pointer-events: none; }
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #442c41;
+  color: #fff4e8;
+}
+.host[data-animated] .stage { height: 100vh; height: 100svh; }
+.world, .fog, .lastShot, .stage [data-vines], .leftShade, .rightShade,
+.lowShade, .soft, .sunlight, .petalLight, .air {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+.world {
+  background: #564250 url("/enchanted-garden.webp") 55% center / cover no-repeat;
+  transform-origin: 63% 52%;
+}
+.fog {
+  background: radial-gradient(ellipse at 63% 50%, #fff2d99e, #f4d2db32 26%, transparent 63%);
+  width: 112%; left: -6%;
+}
+.lastShot { background: #402b3b url("/meadow-dusk.webp") center / 100% 100%; }
+.leftShade { background: linear-gradient(88deg, #261a2bbd 0%, #38213775 34%, transparent 72%); }
+.rightShade { background: linear-gradient(267deg, #362337d4 0%, #3825369c 27%, transparent 75%); }
+.lowShade { background: linear-gradient(0deg, #271d2cdd, #35243990 31%, transparent 77%); }
+
+.heading {
+  position: absolute; z-index: 2;
+  left: clamp(1.4rem, 3.9vw, 4.5rem); top: clamp(1.5rem, 4.6vh, 3rem);
+  display: flex; align-items: center; gap: 1rem;
+  color: #ffdfb3; text-shadow: 0 1px 10px #231026;
+}
+.heading h2 {
+  display: flex; align-items: center; gap: .95rem; margin: 0;
+  font: 400 .68rem/1.6 Arial, sans-serif; letter-spacing: .21em; text-transform: uppercase;
+  color: #fff3e6;
+}
+.heading span { color: #f8dab0; }
+.heading i { width: 1.6rem; height: 1px; background: #e5cba8a3; }
+.verses { position: relative; }
+.host[data-animated] .verses { position: absolute; inset: 0; }
+.verses p {
+  margin: 0; font: 400 clamp(2.9rem, 4.95vw, 5.9rem)/1.045 Baskerville, "Baskerville Old Face", "Times New Roman", serif;
+  letter-spacing: -.044em; text-shadow: 0 2px 24px #27172786;
+}
+.host[data-animated] .verses p { position: absolute; }
+.verses em { display: block; font-family: Baskerville, "Times New Roman", serif; color: #ffdeac; }
+.sunshine { left: 8%; top: 48%; translate: 0 -36%; }
+.sunshine em { font-size: 1.38em; margin: -.025em 0 .015em; }
+.warmth { right: 8%; top: 41%; translate: 0 -22%; text-align: right; }
+.warmth span { display: block; }
+.warmth em { font-size: 1.2em; }
+.ordinary { left: 50%; bottom: 13%; translate: -50% 0; width: 80%; text-align: center; }
+.ordinary span { display: block; font-size: .55em; letter-spacing: -.012em; margin-bottom: .45em; }
+.ordinary em { font-size: 1.24em; }
+
+.portrait, .soft {
+  background: #af846a url("/garden-portrait.webp") 63% 42% / cover no-repeat;
+  transform-origin: 64% 41%;
+}
+.portrait { position: relative; min-height: 70svh; overflow: hidden; }
+.host[data-animated] .portrait { position: absolute; inset: 0; min-height: 0; }
+.soft { background-image: url("/garden-portrait-soft.webp"); }
+.sunlight {
+  background: radial-gradient(ellipse at 8% 5%, #ffeabe5c, #ffcf9322 28%, transparent 61%);
+}
+.petalLight { background: #dba9bd url("/petal-sweep.webp") 63% center / cover no-repeat; }
+
+/* Static book-like reading order for reduced motion, including before hydration. */
+.host:not([data-animated]) .stage { min-height: 100svh; }
+.host:not([data-animated]) .verses {
+  display: grid; gap: clamp(3rem, 9vh, 7rem); padding: max(7rem, 16vh) 8% 10vh;
+  background: linear-gradient(105deg, #2a2035b5, #38243691);
+}
+.host:not([data-animated]) .verses p { translate: none; }
+.host:not([data-animated]) .ordinary { justify-self: center; }
+.host:not([data-animated]) :is(.soft, .petalLight, .air, .lastShot, [data-vines], .leftShade, .rightShade, .lowShade) { display: none; }
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .world { background-position: 59% 50%; }
+  .lastShot { background-image: url("/meadow-dusk-mobile.webp"); }
+  .heading { gap: .6rem; }
+  .heading h2 { font-size: .62rem; gap: .65rem; letter-spacing: .15em; }
+  .heading i { width: 1rem; }
+  .verses p { font-size: clamp(2.45rem, 9.6vw, 4.1rem); }
+  .sunshine { left: 7%; top: 60%; }
+  .warmth { right: 7%; top: 32%; }
+  .ordinary { width: 94%; bottom: 12%; }
+  .portrait, .soft { background-position: 68% 44%; }
+  .leftShade { background: linear-gradient(45deg, #28192cca, #30213166 46%, transparent 84%); }
+  .rightShade { background: linear-gradient(235deg, #24182ac7, #41293f82 39%, transparent 85%); }
+  .stage [data-vines] { overflow: visible; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .verses p { font-size: clamp(2.05rem, 9vh, 3rem); }
+  .heading { top: 1rem; }
+}
