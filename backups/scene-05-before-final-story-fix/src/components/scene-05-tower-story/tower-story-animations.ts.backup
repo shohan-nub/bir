@@ -1,0 +1,76 @@
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { createGardenAir } from "@/app/garden-air";
+
+// The ladder is permanently placed against the tower. The two character plates
+// mark the beginning and near the end of Khadijah's descent.
+export const ladder = {
+  x: 956, y: 908, angle: Math.atan2(104, 414) * 180 / Math.PI,
+  pitch: Math.hypot(104, 414) / 21,
+};
+
+export function animateTower(host: HTMLElement) {
+  const stage = host.querySelector<HTMLElement>("[data-stage]")!;
+  gsap.registerPlugin(ScrollTrigger);
+  const media = gsap.matchMedia(stage);
+  media.add("(prefers-reduced-motion: no-preference)", () => {
+    host.dataset.animated = "";
+    const air = createGardenAir(stage.querySelector<HTMLCanvasElement>("[data-air]")!);
+    const camera = stage.querySelector<SVGElement>("[data-camera]")!;
+    const state = {focusX: 1024, focusY: 735, zoom: 1};
+    const compose = () => camera.setAttribute("transform",
+      `translate(1024 735) scale(${state.zoom}) translate(${-state.focusX} ${-state.focusY})`);
+    compose();
+
+    const tick = (time: number) => air?.tick(time);
+    const sync = (trigger: ScrollTrigger) => {
+      host.toggleAttribute("data-entered", trigger.progress > 0);
+      if (trigger.isActive) gsap.ticker.add(tick);
+      else gsap.ticker.remove(tick);
+    };
+    const film = gsap.timeline({defaults: {ease: "sine.inOut"}, onUpdate: compose, scrollTrigger: {
+      trigger: host, pin: stage, start: "top top", end: () => "+=" + stage.offsetHeight * 6.5,
+      scrub: .6, invalidateOnRefresh: true, onRefresh: sync, onToggle: sync,
+      onUpdate: self => host.toggleAttribute("data-entered", self.progress > 0),
+    }});
+    const [opening, wonder, perhaps, together] = stage.querySelectorAll("[data-verse]");
+    film.set("[data-wait]", {opacity: 1}, 0)
+      .set("[data-descent-early], [data-descent-late], [data-meeting], [data-final-prince]", {opacity: 0}, 0)
+      .fromTo("[data-entry]", {scale: 1.06}, {scale: 1.14, opacity: 0, duration: 8}, 0)
+      .from(opening, {opacity: 0, y: 12, duration: 4}, 4)
+      .to(opening, {opacity: 0, duration: 3}, 17)
+      .to(state, {zoom: 1.08, focusX: 947, focusY: 750, duration: 13}, 19)
+      .from(wonder, {opacity: 0, duration: 4}, 24)
+      .to("[data-recognize]", {opacity: 1, duration: 2}, 32)
+      .to("[data-look]", {opacity: 0, duration: 2}, 32)
+      .to(wonder, {opacity: 0, duration: 4}, 37)
+      .to(state, {zoom: 1.26, focusX: 1020, focusY: 727, duration: 12}, 45)
+      .to("[data-wait]", {x: 14, duration: 3}, 54)
+      .to("[data-descent-early]", {opacity: 1, duration: 2}, 57)
+      .to("[data-wait]", {opacity: 0, duration: 2}, 57)
+      .to(state, {focusY: 785, focusX: 994, zoom: 1.36, duration: 14}, 58)
+      .to("[data-descent-early]", {opacity: 0, duration: 2.4}, 70)
+      .to("[data-descent-late]", {opacity: 1, duration: 2.4}, 70)
+      .to("[data-descent-late]", {opacity: 0, duration: 2}, 82)
+      .to("[data-meeting], [data-final-prince]", {opacity: 1, duration: 3}, 82)
+      .to(state, {focusX: 956, focusY: 847, zoom: 1.92, duration: 16}, 84)
+      .from(perhaps, {opacity: 0, duration: 3}, 104)
+      .to(perhaps, {opacity: 0, duration: 3}, 115)
+      .from(together, {opacity: 0, duration: 3}, 119)
+      .to(together, {opacity: 0, duration: 4}, 132)
+      .to("[data-dusk]", {opacity: .30, duration: 9}, 126)
+      .to("[data-dusk]", {opacity: 1, duration: 9}, 135)
+      .fromTo("[data-letter]", {opacity: 0, scale: .82}, {opacity: 1, scale: 1, duration: 8}, 138);
+    if (air) film.to(air.wind, {life: .55, travel: .5, duration: 8}, 0)
+      .to(air.wind, {life: 1, travel: 1, duration: 13}, 124);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      air?.dispose();
+      camera.removeAttribute("transform");
+      delete host.dataset.animated;
+      delete host.dataset.entered;
+    };
+  });
+  return () => media.revert();
+}

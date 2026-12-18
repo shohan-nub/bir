@@ -1,0 +1,42 @@
+import { ArchAdventure } from "./ArchAdventure";
+import forest from "./enchanted-forest.webp";
+import s from "./tower-story.module.css";
+
+const heroArt = "/images/khadijah-fairytale/scene-05-hero";
+
+export function ForestFrames() {
+  return <svg className={s.forest} data-forest viewBox="160 225 1216 766" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <image href={forest.src} width="1536" height="1024" />
+    <g transform="translate(-420 -125)">
+      <g data-pair transform="translate(1040 985)">
+        <g fill="#261622" opacity=".22">
+          <ellipse cx="41" cy="-2" rx="25" ry="4" /><ellipse cx="106" cy="-2" rx="33" ry="4" />
+        </g>
+        <image data-companion filter="url(#tower-stride-companion)" href={`${heroArt}/companion.webp`} x="0" y="-240" width="82" height="240" />
+        <image data-partner filter="url(#tower-stride-partner)" href="/Wistful%20Princess%20in%20Purple%20Gown.png" x="37" y="-218" width="145" height="221" />
+      </g>
+      <ArchAdventure />
+    </g>
+  </svg>;
+}
+
+export function StaticForest() {
+  return <div className={s.staticForest}>
+    <figure>
+      <svg viewBox="120 210 1240 790" role="img" aria-label="Khadijah and the traveller walk side by side on the woodland path.">
+        <image href={forest.src} width="1536" height="1024" />
+        <image href={`${heroArt}/companion.webp`} x="677" y="564" width="82" height="240" />
+        <image href="/Wistful%20Princess%20in%20Purple%20Gown.png" x="722" y="582" width="145" height="221" />
+      </svg>
+      <figcaption><strong>A New Journey</strong> They followed the warm patches of sunlight deeper into the woods.</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="400 320 850 600" role="img" aria-label="Two witches emerge farther up the same path.">
+        <image href={forest.src} width="1536" height="1024" />
+        <image href="/images/khadijah-fairytale/arch-adventure/thorn.webp" x="860" y="540" width="92" height="111" />
+        <image href="/images/khadijah-fairytale/arch-adventure/moth.webp" x="957" y="568" width="79" height="84" />
+      </svg>
+      <figcaption><strong>The Forest Witches</strong> He drew his sword. Khadijah sent a pebble skipping across the path with her gulti. As the witches fled, the two exchanged a smile and walked on together.</figcaption>
+    </figure>
+  </div>;
+}

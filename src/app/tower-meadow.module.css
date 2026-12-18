@@ -44,10 +44,10 @@
 
 .portrait {
   position: absolute;
-  bottom: -10%;
+  bottom: 3.5%;
   right: -1%;
-  height: min(89%, 76vw);
-  aspect-ratio: 856 / 1280;
+  height: min(75%, 68vw);
+  aspect-ratio: 2 / 3;
   transform-origin: 44% 80%;
   pointer-events: none;
 }
@@ -55,7 +55,7 @@
 .figure, .locks {
   position: absolute;
   inset: 0;
-  background: url("/rapunzel.webp") center / 100% 100% no-repeat;
+  background: url("/Wistful%20Princess%20in%20Purple%20Gown.png") center / 100% 100% no-repeat;
 }
 
 /* Only the loose, rightward locks bend. Both pieces meet at the pivot. */
@@ -146,7 +146,7 @@
 @media (max-width: 720px) and (orientation: portrait) {
   .land { background-position: 58% 50%; }
   .afterglow::before { top: 34.5%; }
-  .portrait { height: min(65%, 115vw); right: -12%; bottom: 7%; }
+  .portrait { top: 26svh; bottom: auto; height: min(38svh, 80vw); right: -3%; }
   .shade {
     background: linear-gradient(0deg, #26182eee 2%, #27182fa3 20%, transparent 48%),
       linear-gradient(180deg, #28192d9c, transparent 25%);
@@ -175,5 +175,5 @@
 
 @media (max-width: 720px) and (orientation: portrait) {
   .host:not([data-overlap]) .narration { margin-left: 7%; padding: 65svh 0 3rem; gap: 1rem; }
-  .host:not([data-overlap]) .portrait { top: 17svh; bottom: auto; height: min(63svh, 110vw); }
+  .host:not([data-overlap]) .portrait { top: 26svh; bottom: auto; height: min(38svh, 80vw); right: -3%; }
 }

@@ -125,12 +125,12 @@ export function EnchantedGarden() {
           <h2 id="garden-title"><span>Scene 03</span><i aria-hidden="true" />A World of Her Own</h2>
         </header>
         <div className={styles.verses}>
-          <p data-verse="" className={styles.sunshine}>Some people carry <em>sunshine</em> wherever they go.</p>
-          <p data-verse="" className={styles.warmth}>Some smiles make <span>the whole world</span> <em>feel warmer.</em></p>
-          <p data-verse="" className={styles.ordinary}><span>And some souls make</span> ordinary moments <em>extraordinary.</em></p>
+          <p data-verse="" className={styles.sunshine}>Jann you carry <em>sunshine</em> wherever you go.</p>
+          <p data-verse="" className={styles.warmth}>Your smiles make <span>the whole world</span> <em>feel warmer.</em></p>
+          <p data-verse="" className={styles.ordinary}><span>And You make</span> ordinary moments <em>extraordinary.</em></p>
         </div>
         <div data-portrait-shot="" className={styles.portrait} role="img"
-          aria-label="Rapunzel smiles at a golden butterfly among the garden roses, her hair woven with small flowers.">
+          aria-label="Khadijah in a purple gown among the garden roses, with lavender flowers in her dark hair.">
           <div data-soft-focus="" className={styles.soft} />
           <div data-sunlight="" className={styles.sunlight} />
         </div>

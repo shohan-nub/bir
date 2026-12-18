@@ -108,7 +108,7 @@ export function TowerMeadow() {
       <section ref={scene} className={styles.stage} aria-labelledby="meadow-title">
         <div className={styles.land} data-land aria-hidden="true" />
         <div className={styles.mist} data-mist aria-hidden="true" />
-        <div className={styles.portrait} data-portrait role="img" aria-label="Rapunzel looks across a wildflower meadow toward her tower. Sunlight catches her long, windblown golden hair.">
+        <div className={styles.portrait} data-portrait role="img" aria-label="Khadijah looks across a wildflower meadow toward the distant tower.">
           <div className={styles.figure} /><div className={styles.locks} />
         </div>
         <div className={styles.shade} aria-hidden="true" />

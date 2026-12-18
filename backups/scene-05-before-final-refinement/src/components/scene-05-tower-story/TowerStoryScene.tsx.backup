@@ -1,0 +1,93 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
+import { Compass } from "@/app/celestial-art";
+import balcony from "./balcony.webp";
+import waiting from "./waiting.webp";
+import recognition from "./recognition.webp";
+import walk from "./prince.webp";
+import steady from "./steady.webp";
+import greeting from "./greeting.webp";
+import stepHigh from "./step-high.webp";
+import stepLow from "./step-low.webp";
+import stepTurn from "./step-turn.webp";
+import meeting from "./meeting.webp";
+import { animateTower, ladder } from "./tower-story-animations";
+import s from "./tower-story.module.css";
+
+const narration = [
+  "Somewhere beyond the enchanted garden, a beautiful story was waiting to unfold.",
+  "He had travelled through a world full of wonders, but he had never seen anything quite like her.",
+  "Perhaps the most beautiful part of a fairytale isn't finding the princess...",
+  "It's the moment you finally get to stand beside her.",
+];
+
+function WoodenLadder() {
+  return <g data-ladder transform={`translate(${ladder.x} ${ladder.y}) rotate(${ladder.angle})`}>
+    <defs>
+      <linearGradient id="tower-ash"><stop stopColor="#47281c"/><stop offset=".28" stopColor="#b07a48"/><stop offset=".49" stopColor="#e1b47e"/><stop offset=".73" stopColor="#97613b"/><stop offset="1" stopColor="#583421"/></linearGradient>
+      <linearGradient id="tower-rung" x2="0" y2="1"><stop stopColor="#e1b88b"/><stop offset=".45" stopColor="#b98555"/><stop offset="1" stopColor="#593723"/></linearGradient>
+    </defs>
+    {Array.from({length: 25}, (_, i) => <rect key={i} x="-15" y={-(i + 1) * ladder.pitch} width="30" height="4" rx="1.7" fill="url(#tower-rung)" />)}
+    {[-17, 12].map(x => <rect key={x} x={x} y="-519" width="6" height="519" rx="2" fill="url(#tower-ash)" />)}
+  </g>;
+}
+
+function TowerTableau() {
+  return <svg viewBox="0 0 1536 1024" className={s.world} aria-hidden="true">
+    <g data-camera>
+      <image href={balcony.src} width="1536" height="1024" />
+      <g data-wait opacity="0">
+        <foreignObject x="982" y="477" width="76" height="210">
+          <canvas data-locks width="260" height="710" className={s.locks} />
+        </foreignObject>
+        <image data-look href={waiting.src} x="1023" y="391" width="41" height="101" />
+        <image data-recognize opacity="0" href={recognition.src} x="1023" y="391" width="41" height="101" />
+      </g>
+      <WoodenLadder />
+      <g data-hero transform="translate(917 908)">
+        <image data-walk opacity="0" href={walk.src} x="-34" y="-119" width="69" height="119" />
+        <image data-steady opacity="0" href={steady.src} x="-38" y="-119" width="75" height="119" />
+        <image data-greeting href={greeting.src} x="-19" y="-119" width="38" height="119" />
+      </g>
+      <g data-climber opacity="0">
+        {[stepHigh, stepLow, stepTurn].map((pose, i) => {
+          const width = 105 * pose.width / pose.height;
+          // Each plate is registered at the weight-bearing boot. Below the hem,
+          // the planted boot can hold its rung as the shoulders lower.
+          const left = -width * [.50, .50, .46][i];
+          return <g key={pose.src} data-pose>
+            <svg x={left} y="-105" width={width} height="88" viewBox={`0 0 ${width} 88`} overflow="hidden">
+              <image href={pose.src} width={width} height="105" />
+            </svg>
+            <svg data-boot x={left} y="-17.2" width={width} height="17.2" viewBox={`0 87.8 ${width} 17.2`} preserveAspectRatio="none" overflow="hidden">
+              <image href={pose.src} width={width} height="105" />
+            </svg>
+          </g>;
+        })}
+      </g>
+      <image data-meeting href={meeting.src} x="954" y="804" width="46" height="105" />
+    </g>
+  </svg>;
+}
+
+export function TowerStoryScene() {
+  const root = useRef<HTMLElement>(null);
+  useLayoutEffect(() => root.current ? animateTower(root.current) : undefined, []);
+
+  return <section id="scene-05" className={s.host} ref={root} aria-labelledby="tower-story-title">
+    <div className={s.stage} data-stage>
+      <div className={s.frame} role="img" aria-label="Khadijah watches from a flower-covered balcony. A traveller brings a wooden ladder and holds it steady while she climbs down to meet him in the garden.">
+        <div className={s.backdrop} style={{backgroundImage: `url(${balcony.src})`}} />
+        <TowerTableau />
+        <canvas className={s.air} data-air />
+      </div>
+      <div className={s.scrim} />
+      <header className={s.heading}><Compass /><span>Scene 05</span><i /><h2 id="tower-story-title">The Princess in the Tower</h2></header>
+      <div className={s.words}>{narration.map(line => <p key={line} data-verse>{line}</p>)}</div>
+      <div className={s.dusk} data-dusk aria-hidden="true" />
+      <div className={s.letter} data-letter aria-hidden="true" />
+      <div className={s.petals} data-entry aria-hidden="true" />
+    </div>
+  </section>;
+}

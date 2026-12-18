@@ -1,0 +1,87 @@
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { createGardenAir } from "@/app/garden-air";
+
+// The ladder is first carried into view, then rests against the balcony for
+// both descent moments.
+export const ladder = {
+  x: 956, y: 908, angle: Math.atan2(104, 414) * 180 / Math.PI,
+  pitch: Math.hypot(104, 414) / 21,
+};
+
+export function animateTower(host: HTMLElement) {
+  const stage = host.querySelector<HTMLElement>("[data-stage]")!;
+  gsap.registerPlugin(ScrollTrigger);
+  const media = gsap.matchMedia(stage);
+  media.add("(prefers-reduced-motion: no-preference)", () => {
+    host.dataset.animated = "";
+    const air = createGardenAir(stage.querySelector<HTMLCanvasElement>("[data-air]")!);
+    const camera = stage.querySelector<SVGElement>("[data-camera]")!;
+    const state = {focusX: 1024, focusY: 610, zoom: 1};
+    const compose = () => camera.setAttribute("transform",
+      `translate(1024 610) scale(${state.zoom}) translate(${-state.focusX} ${-state.focusY})`);
+    compose();
+
+    const tick = (time: number) => air?.tick(time);
+    const sync = (trigger: ScrollTrigger) => {
+      host.toggleAttribute("data-entered", trigger.progress > 0);
+      if (trigger.isActive) gsap.ticker.add(tick);
+      else gsap.ticker.remove(tick);
+    };
+    const film = gsap.timeline({defaults: {ease: "sine.inOut"}, onUpdate: compose, scrollTrigger: {
+      trigger: host, pin: stage, start: "top top", end: () => "+=" + stage.offsetHeight * 6.5,
+      scrub: .6, invalidateOnRefresh: true, onRefresh: sync, onToggle: sync,
+      onUpdate: self => host.toggleAttribute("data-entered", self.progress > 0),
+    }});
+    const [opening, wonder, perhaps, together] = stage.querySelectorAll("[data-verse]");
+    // The markup is the static garden meeting. The scrubbed film starts on the balcony.
+    film.set("[data-ground-princess], [data-walk]", {opacity: 0}, 0)
+      .set("[data-balcony-princess]", {opacity: 1}, 0)
+      .fromTo("[data-entry]", {opacity: 1}, {opacity: 0, duration: 5}, 0)
+      .from(opening, {opacity: 0, duration: 4}, 5)
+      .to(opening, {opacity: 0, duration: 3}, 19)
+      .to("[data-mist]", {xPercent: 8, duration: 135}, 0)
+      .to("[data-arrival]", {opacity: 1, duration: 3}, 23)
+      .to("[data-arrival]", {attr: {x: 793, y: 669}, duration: 17}, 23)
+      .to(state, {focusX: 943, focusY: 645, zoom: 1.12, duration: 17}, 23)
+      .to("[data-gold]", {opacity: .94, duration: 1.6}, 41)
+      .set("[data-arrival]", {opacity: 0}, 42.6)
+      .set("[data-glance], [data-ladder]", {opacity: 1}, 42.6)
+      .to("[data-gold]", {opacity: 0, duration: 2.4}, 42.6)
+      .to(state, {focusX: 964, focusY: 653, zoom: 1.19, duration: 10}, 43)
+      .from(wonder, {opacity: 0, duration: 3}, 46)
+      .to(wonder, {opacity: 0, duration: 3}, 62)
+      .set("[data-balcony-princess]", {opacity: 0}, 67)
+      .set("[data-descent-early]", {opacity: 1}, 67)
+      .to(state, {focusX: 986, focusY: 618, zoom: 1.28, duration: 9}, 66)
+      .set("[data-descent-early]", {opacity: 0}, 81)
+      .set("[data-descent-late]", {opacity: 1}, 81)
+      .to(state, {focusY: 747, duration: 10}, 80)
+      .set("[data-descent-late]", {opacity: 0}, 95)
+      .set("[data-ground-princess]", {opacity: 1}, 95)
+      .to("[data-glance]", {opacity: 0, duration: 1.5}, 97)
+      .fromTo("[data-walk]", {opacity: 0, attr: {x: 797, y: 682, width: 158, height: 237}},
+        {opacity: 1, duration: 1.5}, 97)
+      .to("[data-walk]", {attr: {x: 831, y: 594, width: 216, height: 324}, duration: 14}, 97)
+      .from(perhaps, {opacity: 0, duration: 2}, 96)
+      .to(perhaps, {opacity: 0, duration: 2}, 109)
+      .to(state, {focusX: 980, focusY: 674, zoom: 2.33, duration: 9}, 111)
+      .to("[data-walk]", {opacity: 0, duration: 1.4}, 119)
+      .to("[data-close]", {opacity: 1, duration: 1.4}, 119)
+      .from(together, {opacity: 0, duration: 3}, 121)
+      .to(together, {opacity: 0, duration: 4}, 137)
+      .to("[data-dusk]", {opacity: 1, duration: 9}, 140)
+      .fromTo("[data-letter]", {opacity: 0, scale: .9}, {opacity: 1, scale: 1, duration: 6}, 145);
+    if (air) film.to(air.wind, {life: .55, travel: .5, duration: 8}, 0)
+      .to(air.wind, {life: 1, travel: 1, duration: 13}, 124);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      air?.dispose();
+      camera.removeAttribute("transform");
+      delete host.dataset.animated;
+      delete host.dataset.entered;
+    };
+  });
+  return () => media.revert();
+}

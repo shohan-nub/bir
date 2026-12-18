@@ -1,0 +1,121 @@
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { createGardenAir } from "@/app/garden-air";
+import { paintHair } from "./tower-hair";
+
+// The open sill and the cobbles are measured in the landscape plate's pixels.
+const run = 104, rise = 414;
+export const ladder = {
+  x: 956, y: 908, angle: Math.atan2(run, rise) * 180 / Math.PI,
+  pitch: Math.hypot(run, rise) / 21,
+};
+
+export function animateTower(host: HTMLElement) {
+  const stage = host.querySelector<HTMLElement>("[data-stage]")!;
+  gsap.registerPlugin(ScrollTrigger);
+  const media = gsap.matchMedia(stage);
+  media.add("(prefers-reduced-motion: no-preference)", () => {
+    host.dataset.animated = "";
+    const air = createGardenAir(stage.querySelector<HTMLCanvasElement>("[data-air]")!);
+    const hair = paintHair(stage.querySelector<HTMLCanvasElement>("[data-locks]")!);
+    hair.state.length = 1;
+    hair.draw(0);
+
+    const part = (name: string) => stage.querySelector<SVGElement>(`[data-${name}]`)!;
+    const camera = part("camera"), rails = part("ladder"), hero = part("hero");
+    const climber = part("climber"), poses = Array.from(stage.querySelectorAll<SVGGElement>("[data-pose]"));
+    const boots = poses.map(pose => pose.querySelector("[data-boot]")!);
+    const state = {
+      x: -550, y: 837, angle: 82, stride: 0, step: 0, aside: 0,
+      focusX: 1024, focusY: 735, zoom: 1,
+    };
+    function compose() {
+      const rad = state.angle * Math.PI / 180;
+      const grip = Math.min(210, (state.y - 807) / Math.cos(rad));
+      const handX = state.x + grip * Math.sin(rad);
+      const handY = state.y - grip * Math.cos(rad);
+      const stride = 1.9 * Math.sin(state.stride * Math.PI) ** 2;
+      hero.setAttribute("transform", `translate(${handX - 35 - state.aside} ${handY + 101 - stride})`);
+      rails.setAttribute("transform", `translate(${state.x} ${state.y}) rotate(${state.angle})`);
+      camera.setAttribute("transform", `translate(1024 735) scale(${state.zoom}) translate(${-state.focusX} ${-state.focusY})`);
+
+      const fraction = state.step / 21;
+      const phase = state.step % 1;
+      const bootPhase = gsap.utils.clamp(0, 1, (phase - .28) / .58);
+      const planted = bootPhase * bootPhase * (3 - 2 * bootPhase);
+      const weightShift = Math.sin(Math.PI * state.step);
+      const bootHeight = 17.2 + (planted - phase) * rise / 21;
+      climber.setAttribute("transform", `translate(${ladder.x + run * (1 - fraction) + 2 * weightShift} ${ladder.y - rise * (1 - fraction)})`);
+      const pose = phase > .32 && phase < .72 ? 0 : Math.round(state.step) % 2 ? 2 : 1;
+      poses.forEach((art, i) => {
+        art.style.display = i === pose ? "" : "none";
+      });
+      boots[pose].setAttribute("height", String(bootHeight));
+    }
+    compose();
+
+    const tick = (time: number) => air?.tick(time);
+    const sync = (trigger: ScrollTrigger) => {
+      host.toggleAttribute("data-entered", trigger.progress > 0);
+      if (trigger.isActive) gsap.ticker.add(tick);
+      else gsap.ticker.remove(tick);
+    };
+    const film = gsap.timeline({defaults: {ease: "sine.inOut"}, onUpdate: compose, scrollTrigger: {
+      trigger: host, pin: stage, start: "top top", end: () => "+=" + stage.offsetHeight * 6.5,
+      scrub: .6, invalidateOnRefresh: true, onRefresh: sync, onToggle: sync,
+      onUpdate: self => host.toggleAttribute("data-entered", self.progress > 0),
+    }});
+    const [opening, wonder, perhaps, together] = stage.querySelectorAll("[data-verse]");
+    film.set("[data-wait], [data-walk]", {opacity: 1}, 0)
+      .set("[data-greeting], [data-meeting]", {opacity: 0}, 0)
+      .fromTo("[data-entry]", {scale: 1.06}, {scale: 1.14, opacity: 0, duration: 8}, 0)
+      .from(opening, {opacity: 0, y: 12, duration: 4}, 4)
+      .to(opening, {opacity: 0, duration: 3}, 17)
+      .to(state, {x: 669, stride: 16, duration: 19}, 13)
+      .to(state, {zoom: 1.08, focusX: 947, focusY: 750, duration: 13}, 19)
+      .from(wonder, {opacity: 0, duration: 4}, 24)
+      .to("[data-recognize]", {opacity: 1, duration: 2}, 32)
+      .to("[data-look]", {opacity: 0, duration: 2}, 32)
+      .to(wonder, {opacity: 0, duration: 4}, 37)
+      .to(state, {x: ladder.x, stride: 21, duration: 7}, 39)
+      .to(state, {y: ladder.y, angle: 61, duration: 5}, 44)
+      .to("[data-walk]", {opacity: 0, duration: 1.4}, 46)
+      .to("[data-steady]", {opacity: 1, duration: 1.4}, 46)
+      .to(state, {angle: ladder.angle, duration: 8}, 49)
+      .to(state, {zoom: 1.26, focusX: 1020, focusY: 727, duration: 12}, 45)
+      .to("[data-wait]", {x: 14, duration: 3}, 57)
+      .to("[data-climber]", {opacity: 1, duration: 2}, 59)
+      .to("[data-wait]", {opacity: 0, duration: 2}, 59);
+
+    for (let rung = 1; rung <= 21; rung++) {
+      film.to(state, {step: rung, duration: 1.45}, 62 + (rung - 1) * 1.72);
+    }
+    film.to(state, {focusY: 824, focusX: 981, zoom: 1.47, duration: 34}, 64)
+      .to("[data-climber]", {x: 16, opacity: 0, duration: 2.4}, 99)
+      .fromTo("[data-meeting]", {x: -17, opacity: 0}, {x: 0, opacity: 1, duration: 2.4}, 99)
+      .to(state, {aside: 28, duration: 3}, 100)
+      .to("[data-steady]", {opacity: 0, duration: 1.8}, 101)
+      .to("[data-greeting]", {opacity: 1, duration: 1.8}, 101)
+      .to(state, {focusX: 956, focusY: 847, zoom: 1.92, duration: 16}, 102)
+      .from(perhaps, {opacity: 0, duration: 3}, 104)
+      .to(perhaps, {opacity: 0, duration: 3}, 115)
+      .from(together, {opacity: 0, duration: 3}, 119)
+      .to(together, {opacity: 0, duration: 4}, 132)
+      .to("[data-dusk]", {opacity: .30, duration: 9}, 126)
+      .to("[data-dusk]", {opacity: 1, duration: 9}, 135)
+      .fromTo("[data-letter]", {opacity: 0, scale: .82}, {opacity: 1, scale: 1, duration: 8}, 138);
+    if (air) film.to(air.wind, {life: .55, travel: .5, duration: 8}, 0)
+      .to(air.wind, {life: 1, travel: 1, duration: 13}, 124);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      air?.dispose();
+      camera.removeAttribute("transform");
+      hero.setAttribute("transform", "translate(917 908)");
+      rails.setAttribute("transform", `translate(${ladder.x} ${ladder.y}) rotate(${ladder.angle})`);
+      delete host.dataset.animated;
+      delete host.dataset.entered;
+    };
+  });
+  return () => media.revert();
+}

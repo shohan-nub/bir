@@ -1,0 +1,51 @@
+.host { position: relative; z-index: 4; color: #fff3dc; background: #26192c; }
+.host[data-animated] { margin-top: -100svh; }
+.host[data-animated]:not([data-entered]) .stage { visibility: hidden; }
+.stage { position: relative; isolation: isolate; overflow: hidden; }
+.host[data-animated] .stage { height: 100svh; }
+.frame { position: relative; height: min(75svh, 55rem); overflow: hidden; container-type: size; }
+.host[data-animated] .frame, .scrim, .dusk, .petals, .air, .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.backdrop { background-size: 100% 100%; filter: blur(12px) brightness(.75); transform: scale(1.05); }
+.world { position: absolute; width: 150cqh; height: 100%; top: 0; left: 67%; translate: -67% 0; max-width: none; mask-image: linear-gradient(90deg,transparent,black 8%,black 95%,transparent); }
+.scrim { background: linear-gradient(90deg,#180e2799, transparent 58%), linear-gradient(0deg,#200f2526,transparent 21%); }
+.petals { display: none; background: #dba9bd url("/petal-sweep.webp") 63% center / cover; }
+.host[data-animated] .petals { display: block; }
+.heading { position: absolute; top: clamp(1.4rem, 4.6vh, 3rem); left: 4%; display: flex; align-items: center; gap: .8rem; color: #ffe4ad; font: 400 .67rem/1.5 Arial,sans-serif; text-transform: uppercase; letter-spacing: .17em; text-shadow: 0 1px 8px #241429; }
+.heading h2 { margin: 0; font: inherit; }
+.heading i { width: 1.5rem; height: 1px; background: currentColor; }
+.words { position: relative; padding: 2rem 8%; }
+.words p { margin: 0 0 1em; font: 400 clamp(1.6rem,3.4vw,3.6rem)/1.1 Baskerville,Georgia,serif; text-wrap: balance; text-shadow: 0 2px 16px #1b1026; }
+.host[data-animated] .words { position: absolute; inset: 0; padding: 0; }
+.host[data-animated] .words p { position: absolute; left: 6%; width: 34%; top: 40%; }
+.words p:nth-child(2) { font-style: italic; color: #ffdda2; }
+.host[data-animated] .words p:last-child { top: 27%; }
+.dusk { opacity: 0; background: radial-gradient(ellipse at 54% 50%, #fdce88 0%, #97663d 35%, #302015 95%); }
+.letter { display: none; position: absolute; width: min(42vw, 20rem); aspect-ratio: 3/2; left: 50%; top: 52%; translate: -50% -50%; background: url("/images/scene-06/vintage-envelope.png") center / contain no-repeat; filter: sepia(.7) brightness(.6) drop-shadow(0 8px 16px #35221380); }
+.host[data-animated] .letter { display: block; }
+@media (max-aspect-ratio: 1/1) {
+  .world { left: 50%; translate: -66.67% 0; }
+
+  .heading { left: 5%; gap: .45rem; letter-spacing: .1em; }
+  .heading i { width: .75rem; }
+  .host[data-animated] .words p, .host[data-animated] .words p:last-child { left: 6%; width: 88%; top: 10%; bottom: auto; font-size: clamp(1.28rem,5.4vw,2rem); }
+  .scrim { background: linear-gradient(180deg,#170d24cf,transparent 37%); }
+  .frame { height: 75svh; }
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  .words p { font-size: clamp(1.1rem,5.6vh,1.6rem); }
+}
+
+.gold, .mist { position: absolute; inset: 0; pointer-events: none; }
+.gold { opacity: 0; background: radial-gradient(ellipse at 65% 45%, #fff2c8, #e5ae79 55%, #ae7279); }
+.mist { inset: 38% -12% 0; background: radial-gradient(ellipse at 30% 61%, #d9adcf26, transparent 47%); }
+.host:not([data-animated]) .scrim { pointer-events: none; height: min(75svh, 55rem); }
+
+/* A reverted scrub can leave inline opacity on SVG images when motion preferences change. */
+.host:not([data-animated]) :is([data-walk], [data-ground-princess]) { opacity: 1 !important; }
+.host:not([data-animated]) :is([data-enter], [data-amazed], [data-brace], [data-subtitle], [data-pair], [data-arrival], [data-glance], [data-close], [data-balcony-princess], [data-descent-early], [data-descent-late], [data-ladder]) { opacity: 0 !important; }
+
+.subtitle { position: absolute; inset-inline: 0; bottom: 7%; margin: auto; width: fit-content; padding: .3em .9em; border-radius: 1em; color: #fff4dc; background: #261622cc; opacity: 0; font: 500 clamp(1.1rem,2vw,1.7rem)/1.5 Georgia,serif; }
+
+.adventureSummary { margin: 0; padding: 0 8% 2rem; color: #ffdda2; font: 400 clamp(1.1rem,2vw,1.65rem)/1.5 Georgia,serif; }
+.host[data-animated] .adventureSummary { display: none; }
+.host:not([data-animated]) [data-adventure] { display: none; }
