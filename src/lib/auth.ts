@@ -20,8 +20,12 @@ type SessionPayload = {
   n: string;
 };
 
+const PASSWORD_ENV_KEY = "SITE_ACCESS_PASSWORD";
+
 function getConfiguredPassword(): string | null {
-  const value = process.env.SITE_ACCESS_PASSWORD;
+  // Dynamic bracket access guarantees bundlers never statically inline this
+  // server secret as `undefined` during production builds.
+  const value = process.env[PASSWORD_ENV_KEY];
   if (typeof value !== "string" || value.length === 0) {
     return null;
   }

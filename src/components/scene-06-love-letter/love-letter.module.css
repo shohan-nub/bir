@@ -7,7 +7,8 @@
 
 .stage {
   position: relative;
-  min-height: 100svh;
+  min-height: 100vh;
+  min-height: var(--vh-stage, 100dvh);
   overflow-x: clip;
   isolation: isolate;
   padding: 0 0 12rem;
@@ -289,8 +290,14 @@
   transform: rotate(8deg);
 }
 
+@media (max-width: 900px) {
+  .stage {
+    background-attachment: scroll;
+  }
+}
+
 @media (max-width: 650px) {
-  .stage { padding-bottom: 6rem; }
+  .stage { padding-bottom: max(6.5rem, calc(env(safe-area-inset-bottom) + 5.5rem)); }
   .sceneFrame { padding-inline: 1rem; }
   .heading { gap: .55rem; }
   .heading h2 { gap: .55rem; font-size: .6rem; letter-spacing: .12em; }
@@ -328,5 +335,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage { min-height: 100svh; }
+  .stage { min-height: var(--vh-stage, 100dvh); }
 }

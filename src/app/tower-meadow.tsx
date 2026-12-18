@@ -43,32 +43,40 @@ export function TowerMeadow() {
     const canvas = particles.current;
     if (!host || !stage || !canvas) return;
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      // The last viewport of the preceding pin is this shot's first frame.
-      host.dataset.overlap = "";
-      const select = gsap.utils.selector(stage);
-      const motes = createMeadowLight(canvas);
-      const state: { film?: gsap.core.Timeline; trigger?: ScrollTrigger } = {};
-      const syncEntered = () => {
-        const entered = (state.trigger?.progress ?? 0) > 0 || (state.film?.progress() ?? 0) > 0;
-        host.toggleAttribute("data-entered", entered);
-      };
-      const updatePlayback = (self: ScrollTrigger) => {
-        state.trigger = self;
-        syncEntered();
-        host.toggleAttribute("data-playing", self.isActive);
-        if (!motes) return;
-        if (self.isActive) gsap.ticker.add(motes.draw);
-        else gsap.ticker.remove(motes.draw);
-      };
-      const film = gsap.timeline({
-        defaults: { ease: "none" },
-        onUpdate: syncEntered,
-        scrollTrigger: {
-          trigger: host, pin: stage, start: "top top",
-          end: () => "+=" + Math.round(stage.offsetHeight * 3),
-          scrub: .55, invalidateOnRefresh: true,
+    media.add(
+      {
+        motion: "(prefers-reduced-motion: no-preference)",
+        mobile: "(max-width: 767px)",
+      },
+      (context) => {
+        if (!context.conditions?.motion) return;
+        const isMobile = Boolean(context.conditions.mobile);
+        // The last viewport of the preceding pin is this shot's first frame.
+        host.dataset.overlap = "";
+        const select = gsap.utils.selector(stage);
+        const motes = createMeadowLight(canvas);
+        const state: { film?: gsap.core.Timeline; trigger?: ScrollTrigger } = {};
+        const syncEntered = () => {
+          const entered = (state.trigger?.progress ?? 0) > 0 || (state.film?.progress() ?? 0) > 0;
+          host.toggleAttribute("data-entered", entered);
+        };
+        const updatePlayback = (self: ScrollTrigger) => {
+          state.trigger = self;
+          syncEntered();
+          host.toggleAttribute("data-playing", self.isActive);
+          if (!motes) return;
+          if (self.isActive) gsap.ticker.add(motes.draw);
+          else gsap.ticker.remove(motes.draw);
+        };
+        const film = gsap.timeline({
+          defaults: { ease: "none" },
+          onUpdate: syncEntered,
+          scrollTrigger: {
+            trigger: host, pin: stage, start: "top top",
+            end: () => "+=" + Math.round(stage.offsetHeight * (isMobile ? 1.75 : 3)),
+            scrub: isMobile ? .18 : .55, invalidateOnRefresh: true,
           onToggle: updatePlayback, onRefresh: updatePlayback,
           onUpdate(self) {
             state.trigger = self;

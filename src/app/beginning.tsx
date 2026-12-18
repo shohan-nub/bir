@@ -18,23 +18,31 @@ export function Beginning() {
     const anchor = stage?.querySelector<HTMLElement>(".star-anchor");
     if (!stage || !canvas || !anchor) return;
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      const field = createStarfield(canvas, anchor);
-      if (field) gsap.ticker.add(field.draw);
-      const entrance = gsap.timeline({ defaults: { ease: "power2.out" } });
-      entrance.fromTo(".night-veil", { opacity: 1 }, { opacity: 0, duration: 1.65 }, 0)
-        .from(".star-system", { opacity: 0, scale: .78, duration: 1.65 }, .27)
-        .from(".scene-footer, .corner", { opacity: 0, duration: 1.15 }, .5)
-        .from(".narration, .story-ornament", { opacity: 0, y: 10, duration: 1.35 }, .68);
-      if (field) entrance.to(field.motion, { light: 1, duration: 1.4 }, .35);
+    media.add(
+      {
+        motion: "(prefers-reduced-motion: no-preference)",
+        mobile: "(max-width: 767px)",
+      },
+      (context) => {
+        if (!context.conditions?.motion) return;
+        const isMobile = Boolean(context.conditions.mobile);
+        const field = createStarfield(canvas, anchor);
+        if (field) gsap.ticker.add(field.draw);
+        const entrance = gsap.timeline({ defaults: { ease: "power2.out" } });
+        entrance.fromTo(".night-veil", { opacity: 1 }, { opacity: 0, duration: isMobile ? 1.15 : 1.65 }, 0)
+          .from(".star-system", { opacity: 0, scale: .78, duration: isMobile ? 1.15 : 1.65 }, .22)
+          .from(".scene-footer, .corner", { opacity: 0, duration: isMobile ? .85 : 1.15 }, .42)
+          .from(".narration, .story-ornament", { opacity: 0, y: 10, duration: isMobile ? .95 : 1.35 }, .55);
+        if (field) entrance.to(field.motion, { light: 1, duration: isMobile ? 1 : 1.4 }, .3);
 
-      const journey = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: stage, pin: true, start: "top top",
-          end: () => "+=" + Math.round(stage.offsetHeight * 2.65),
-          scrub: .7, invalidateOnRefresh: true, anticipatePin: 1,
+        const journey = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: stage, pin: true, start: "top top",
+            end: () => "+=" + Math.round(stage.offsetHeight * (isMobile ? 1.55 : 2.65)),
+            scrub: isMobile ? .2 : .7, invalidateOnRefresh: true, anticipatePin: isMobile ? 0 : 1,
           onUpdate(self) {
             if (!cue.current) return;
             const label = self.progress >= .98 ? "Replay scene" : self.progress > .04 ? "Scroll to continue" : "Scroll to begin";

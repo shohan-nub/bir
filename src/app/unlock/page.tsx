@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { PasswordGate } from "@/components/password-gate/PasswordGate";
 import { isSitePasswordConfigured, sanitizeNextPath } from "@/lib/auth";
 
@@ -25,6 +26,7 @@ type UnlockPageProps = {
 };
 
 async function UnlockView({ searchParams }: UnlockPageProps) {
+  await connection();
   const params = await searchParams;
   const rawNext = Array.isArray(params.next) ? params.next[0] : params.next;
   const nextPath = sanitizeNextPath(rawNext);

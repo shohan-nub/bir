@@ -97,21 +97,21 @@ const pages: readonly PageSpec[] = [
     story: "Everywhere Princess Khadijah looked, something wonderful waited to be discovered. Tiny lights danced among the flowers, and the forest seemed to whisper stories older than time.",
     alt: "Princess Khadijah gazes in wonder at glowing flowers and floating golden lights beneath ancient trees.",
     side: "left", style: "framed", ambient: "fireflies",
-    plate: `${storyArt}/ch1-world-of-wonders.webp`, focal: "64% 44%", mobileFocal: "68% 42%",
+    plate: `${storyArt}/ch1-world-of-wonders.webp`, focal: "64% 44%", mobileFocal: "68% 40%",
   },
   {
     id: "flower", chapter: chapters[0], title: "A Little Flower",
     story: "Shohan had travelled through many unfamiliar lands, yet across every realm and distant sky, he knew no one else possessed the quiet radiance of Princess Khadijah—someone whose smile could make even the simplest woodland flower feel magical.",
     alt: "Shohan gently offers a small woodland flower to Princess Khadijah on the sunlit path.",
     side: "right", style: "intimate", ambient: "petals",
-    plate: `${storyArt}/ch1-little-flower.webp`, focal: "34% 40%", mobileFocal: "34% 38%",
+    plate: `${storyArt}/ch1-little-flower.webp`, focal: "34% 40%", mobileFocal: "35% 38%",
   },
   {
     id: "stream", chapter: chapters[1], title: "The Crystal Stream",
     story: "Beyond the flowering trees, they discovered a stream so clear that the evening sky seemed to live beneath its surface.",
     alt: "A crystal-clear forest stream reflects the violet and gold evening sky over smooth mossy stepping stones.",
     side: "left", style: "parchment", ambient: "shimmer",
-    plate: `${storyArt}/ch2-crystal-stream.webp`, focal: "62% 55%", mobileFocal: "62% 48%",
+    plate: `${storyArt}/ch2-crystal-stream.webp`, focal: "62% 55%", mobileFocal: "60% 46%",
   },
   {
     id: "crossing", chapter: chapters[1], title: "A Helping Hand",
@@ -125,7 +125,7 @@ const pages: readonly PageSpec[] = [
     story: "For a little while, they rested beside the shimmering water. As Princess Khadijah spoke of the worlds she had always dreamed of seeing, Shohan listened as though every word mattered—for in all the universes he could imagine, nothing was lovelier than her curiosity, her kindness, and the light in her eyes.",
     alt: "Princess Khadijah and Shohan sit peacefully beside the shimmering stream sharing quiet conversation.",
     side: "left", style: "classic", ambient: "fireflies",
-    plate: `${storyArt}/ch2-quiet-rest.webp`, focal: "66% 44%", mobileFocal: "66% 42%",
+    plate: `${storyArt}/ch2-quiet-rest.webp`, focal: "66% 44%", mobileFocal: "67% 42%",
   },
   {
     id: "quiet", chapter: chapters[2], title: "Something Was Watching",
@@ -174,14 +174,14 @@ const pages: readonly PageSpec[] = [
     story: "When the forest became quiet again, Princess Khadijah reached for his hand, relieved that he was safe. Looking at her brave, gentle smile, Shohan knew that across a thousand worlds there could never be anyone more extraordinary—or more beautiful—than Princess Khadijah.",
     alt: "In the quiet golden woods, Princess Khadijah gently holds Shohan’s hand to make sure he is unharmed.",
     side: "left", style: "intimate", ambient: "fireflies",
-    plate: `${storyArt}/ch4-after-danger.webp`, focal: "66% 40%", mobileFocal: "66% 36%",
+    plate: `${storyArt}/ch4-after-danger.webp`, focal: "66% 40%", mobileFocal: "68% 36%",
   },
   {
     id: "lights", chapter: chapters[4], title: "A Trail of Golden Lights",
     story: "Small golden lights drifted along the mossy path, catching in Princess Khadijah’s hair and illuminating a way neither of them had ever seen—yet even the brightest stars seemed softer beside her.",
     alt: "Princess Khadijah and Shohan stand hand in hand gazing down a curving twilight mossy woodland path illuminated by drifting golden lights.",
     side: "left", style: "framed", ambient: "fireflies",
-    plate: `${storyArt}/ch5-golden-lights.webp`, focal: "64% 48%", mobileFocal: "68% 46%",
+    plate: `${storyArt}/ch5-golden-lights.webp`, focal: "64% 48%", mobileFocal: "70% 46%",
   },
   {
     id: "sunset", chapter: chapters[4], title: "The World Beyond",
@@ -189,7 +189,7 @@ const pages: readonly PageSpec[] = [
     closingStory: "The road ahead was unknown, filled with places they had never visited and dreams not yet imagined. Yet if there were a thousand worlds waiting beyond the horizon, he would still choose to find Princess Khadijah in every single one—and neither of them would ever face the journey alone.",
     alt: "Beneath an archway of hanging purple wisteria reflecting golden sunset light on wet stones, Princess Khadijah and Shohan stand hand in hand looking toward the horizon.",
     side: "left", style: "framed", ambient: "fireflies",
-    focal: "58% 50%", mobileFocal: "58% 44%",
+    focal: "58% 50%", mobileFocal: "57% 44%",
   },
 ];
 

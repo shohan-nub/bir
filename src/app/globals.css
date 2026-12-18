@@ -2,19 +2,25 @@
 
 :root {
   color-scheme: dark;
-  background: #08050d;
+  --vh-stage: 100vh;
+  background: #120a1c;
   color: #f5ece4;
 }
 
-html, body { margin: 0; overflow-x: clip; }
+@supports (height: 100dvh) {
+  :root {
+    --vh-stage: 100dvh;
+  }
+}
+
+html, body { margin: 0; overflow-x: clip; background: #120a1c; }
 .scene {
   --frame-x: clamp(1.4rem, 3.9vw, 4.5rem);
   --frame-y: clamp(1.5rem, 4.6vh, 3rem);
   --star-y: 35.5%;
   --progress: 0;
   width: 100%;
-  height: 100vh;
-  height: 100svh;
+  height: var(--vh-stage);
   background: #090510;
 }
 
@@ -147,28 +153,31 @@ html, body { margin: 0; overflow-x: clip; }
   .narration { top: 53%; width: min(88%, 44rem); }
 }
 
-@media (max-width: 640px) {
-  .scene { --star-y: 34.5%; }
+@media (max-width: 767px) {
+  .scene { --star-y: 32%; }
   .scene-heading { gap: .65rem; }
   .compass { width: 1.95rem; height: 1.95rem; }
   .scene-heading h1 { font-size: .62rem; gap: .65rem; letter-spacing: .18em; }
   .name-divider { width: 1.1rem; }
   .nebula { background-position: 47% center; }
-  .star-anchor { width: clamp(14rem, 54vw, 19rem); }
-  .verse { font-size: clamp(2.25rem, 8.2vw, 3.25rem); line-height: 1.1; }
+  .star-anchor { width: clamp(12.5rem, 50vw, 17.5rem); }
+  .verse { font-size: clamp(1.68rem, 6.8vw, 2.38rem); line-height: 1.12; }
   .verse-two { max-width: 19ch; }
-  .narration { top: 51%; width: 92%; }
+  .narration { top: 48%; width: 90%; }
+  .story-ornament { margin-top: clamp(.85rem, 2.2vh, 1.4rem); }
+  .scene-footer { bottom: max(4.2rem, calc(env(safe-area-inset-bottom) + 3.9rem)); }
   .corner { width: 1rem; height: 1rem; }
-  .scene-meter i { width: .9rem; }
+  .scene-meter { display: none; }
   .constellations { opacity: .32; }
 }
 
-@media (max-width: 375px), (max-height: 640px) and (max-width: 640px) {
-  .scene { --star-y: 31%; --frame-x: 1rem; --frame-y: 1.1rem; }
-  .star-anchor { width: clamp(11.5rem, 48vw, 14.5rem); }
-  .verse { font-size: clamp(1.85rem, 7.6vw, 2.35rem); line-height: 1.12; }
-  .narration { top: 49%; width: 92%; }
-  .story-ornament { margin-top: .9rem; }
+@media (max-width: 360px), (max-height: 640px) and (max-width: 767px) {
+  .scene { --star-y: 29%; --frame-x: 1rem; --frame-y: 1.1rem; }
+  .star-anchor { width: clamp(10.5rem, 45vw, 13.5rem); }
+  .verse { font-size: clamp(1.42rem, 6.2vw, 1.82rem); line-height: 1.12; }
+  .narration { top: 46%; width: 92%; }
+  .story-ornament { margin-top: .75rem; }
+  .scene-footer { bottom: max(3.85rem, calc(env(safe-area-inset-bottom) + 3.6rem)); }
   .scroll-cue { font-size: .56rem; letter-spacing: .22em; gap: .38rem; }
 }
 
@@ -197,7 +206,7 @@ html[data-wand-cursor="active"] [contenteditable="true"] {
 }
 
 @media (prefers-reduced-motion: reduce), (scripting: none) {
-  .scene { min-height: 100svh; height: auto; --star-y: clamp(7rem, 25svh, 18rem); }
+  .scene { min-height: var(--vh-stage); height: auto; --star-y: clamp(7rem, 25svh, 18rem); }
   .narration {
     position: relative; left: auto; top: auto; translate: none;
     margin: 0 auto; padding: max(13rem, 44svh) 0 5rem; gap: 1.6rem;

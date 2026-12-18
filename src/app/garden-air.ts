@@ -73,13 +73,14 @@ export function createGardenAir(canvas: HTMLCanvasElement) {
   let width = 1, height = 1, ratio = 1, last = -1;
 
   function draw(time: number, force = false) {
-    if (!pen || document.hidden || (!force && time - last < 1 / 30)) return;
+    const mobile = width < 700;
+    const frameInterval = mobile ? 1 / 24 : 1 / 30;
+    if (!pen || document.hidden || (!force && time - last < frameInterval)) return;
     last = time;
     pen.setTransform(ratio, 0, 0, ratio, 0, 0);
     pen.clearRect(0, 0, width, height);
-    const mobile = width < 700;
-    const cols = mobile ? 12 : 21;
-    const rows = mobile ? 18 : 16;
+    const cols = mobile ? 9 : 21;
+    const rows = mobile ? 13 : 16;
     const count = cols * rows;
     const cell = Math.max(width / cols, height / rows);
     const gust = wind.gust;
@@ -89,9 +90,9 @@ export function createGardenAir(canvas: HTMLCanvasElement) {
     for (let i = 0; i < count; i++) {
       const p = seeds[i];
       const arrival = Math.max(0, Math.min(1, (gust - p.depth * .22) / .78));
-      const ambient = i < (mobile ? 11 : 18);
+      const ambient = i < (mobile ? 8 : 18);
       if (!ambient && arrival === 0) continue;
-      const size = (ambient ? (4 + p.depth * 9) * wind.life : 0) + cell * (1.9 + p.depth) * arrival ** 2;
+      const size = (ambient ? (4 + p.depth * 9) * wind.life : 0) + cell * ((mobile ? 2.15 : 1.9) + p.depth) * arrival ** 2;
       const wave = Math.sin(drift * .35 + p.angle + gust * 4);
       const ax = ambient ? ((p.x + drift * .015 * p.depth + wind.travel * .25) % 1.2 - .1) * width : -width * (.1 + p.x * .85);
       const ay = (p.y + wave * .035) * height;
@@ -105,7 +106,7 @@ export function createGardenAir(canvas: HTMLCanvasElement) {
       pen.restore();
     }
     if (wind.life === 0 || gust > .94) return;
-    for (let i = 0; i < (mobile ? 27 : 54); i++) {
+    for (let i = 0; i < (mobile ? 16 : 54); i++) {
       const p = seeds[i];
       const angle = time * .38 + p.angle;
       const x = width * p.x + Math.sin(angle) * 12 + wind.travel * p.depth * 36;
@@ -114,7 +115,7 @@ export function createGardenAir(canvas: HTMLCanvasElement) {
       pen.globalAlpha = wind.life * (.45 + .3 * Math.sin(angle)) * (1 - gust);
       pen.beginPath(); pen.arc(x, y, .6 + p.depth * 1.4, 0, Math.PI * 2); pen.fill();
     }
-    for (let i = 0; i < (mobile ? 3 : 5); i++) {
+    for (let i = 0; i < (mobile ? 2 : 5); i++) {
       const p = seeds[i + 64];
       const t = time * .34 + p.angle;
       const x = (.12 + .75 * p.x + Math.sin(t + wind.travel * 4) * .095) * width;
@@ -134,7 +135,7 @@ export function createGardenAir(canvas: HTMLCanvasElement) {
   function resize() {
     width = canvas.clientWidth;
     height = canvas.clientHeight;
-    ratio = Math.min(devicePixelRatio || 1, 1.5);
+    ratio = Math.min(devicePixelRatio || 1, width < 700 ? 1.15 : 1.5);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     draw(Math.max(0, last), true);

@@ -9,12 +9,81 @@ export type MusicTrack = {
   title: string;
 };
 
-const TARGET_VOLUME = 0.35;
+const DEFAULT_VOLUME = 0.35;
+const MIN_VOLUME = 0.05;
 const START_FADE_MS = 1600;
 const SWITCH_FADE_IN_MS = 1800;
 const PAUSE_FADE_MS = 350;
 const MUTE_FADE_MS = 260;
 const END_FADE_LEAD_SECONDS = 3.0;
+
+const STORAGE_LAST_SRC = "fairytale_music_last_src";
+const STORAGE_VOLUME = "fairytale_music_volume";
+const STORAGE_MUTED = "fairytale_music_muted";
+const STORAGE_PAUSED = "fairytale_music_paused";
+
+// Module-scoped selection guard ensures React StrictMode double-effects or
+// re-renders keep the same chosen track within one page session, while every
+// full browser refresh picks a new non-repeating track.
+let sessionTrackKey = "";
+let sessionChosenIndex = 0;
+
+function safeGetItem(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSetItem(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota / private-browsing errors gracefully.
+  }
+}
+
+export function pickDifferentTrackIndex(
+  tracks: readonly MusicTrack[],
+  lastSrc: string | null,
+  randomFn: () => number = Math.random,
+): number {
+  if (tracks.length <= 1) return 0;
+  const candidates: number[] = [];
+  for (let i = 0; i < tracks.length; i++) {
+    if (tracks[i].src !== lastSrc) {
+      candidates.push(i);
+    }
+  }
+  const pool = candidates.length > 0 ? candidates : tracks.map((_, i) => i);
+  const pick = Math.min(pool.length - 1, Math.floor(randomFn() * pool.length));
+  return pool[pick];
+}
+
+function readStoredVolume(): number {
+  const raw = safeGetItem(STORAGE_VOLUME);
+  if (!raw) return DEFAULT_VOLUME;
+  const parsed = Number.parseFloat(raw);
+  if (!Number.isFinite(parsed)) return DEFAULT_VOLUME;
+  return Math.max(MIN_VOLUME, Math.min(1, parsed));
+}
+
+function selectInitialTrackForSession(
+  tracks: readonly MusicTrack[],
+  trackKey: string,
+): number {
+  if (tracks.length <= 1) return 0;
+  if (sessionTrackKey === trackKey) {
+    return sessionChosenIndex % tracks.length;
+  }
+  const lastSrc = safeGetItem(STORAGE_LAST_SRC);
+  const chosen = pickDifferentTrackIndex(tracks, lastSrc);
+  sessionTrackKey = trackKey;
+  sessionChosenIndex = chosen;
+  safeSetItem(STORAGE_LAST_SRC, tracks[chosen].src);
+  return chosen;
+}
 
 type ControllerState = {
   tracks: MusicTrack[];
@@ -23,6 +92,7 @@ type ControllerState = {
   waitingForInteraction: boolean;
   userPaused: boolean;
   muted: boolean;
+  volume: number;
   endingFadeStarted: boolean;
   consecutiveErrors: number;
   fadeRaf: number | null;
@@ -40,6 +110,7 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
     waitingForInteraction: false,
     userPaused: false,
     muted: false,
+    volume: DEFAULT_VOLUME,
     endingFadeStarted: false,
     consecutiveErrors: 0,
     fadeRaf: null,
@@ -48,8 +119,10 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [trackIndex, setTrackIndex] = useState(0);
   const [awaitingGesture, setAwaitingGesture] = useState(false);
+  const [locking, setLocking] = useState(false);
 
   const trackKey = tracks.map((t) => t.src).join("|");
 
@@ -62,7 +135,12 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
   }, []);
 
   const fadeVolume = useCallback(
-    (audio: HTMLAudioElement, to: number, durationMs: number, onComplete?: () => void) => {
+    (
+      audio: HTMLAudioElement,
+      to: number,
+      durationMs: number,
+      onComplete?: () => void,
+    ) => {
       cancelFade();
       const ctrl = ctrlRef.current;
       const from = audio.volume;
@@ -81,7 +159,6 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
           return;
         }
         const t = Math.min(1, (now - startTime) / durationMs);
-        // Smooth ease-in-out curve for gentle volume transitions.
         const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
         audio.volume = Math.max(0, Math.min(1, from + (target - from) * eased));
         if (t < 1) {
@@ -122,10 +199,11 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
           if (ctrl.disposed) return;
           ctrl.consecutiveErrors = 0;
           ctrl.userPaused = false;
+          safeSetItem(STORAGE_PAUSED, "0");
           setIsPlaying(true);
           setAwaitingGesture(false);
           if (!ctrl.muted) {
-            fadeVolume(audio, TARGET_VOLUME, fadeMs);
+            fadeVolume(audio, ctrl.volume, fadeMs);
           }
         })
         .catch(() => {
@@ -144,18 +222,41 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
     if (!audio || tracks.length === 0) return;
 
     const ctrl = ctrlRef.current;
+    const initialIndex = selectInitialTrackForSession(tracks, trackKey);
+    const savedVolume = readStoredVolume();
+    const savedMuted = safeGetItem(STORAGE_MUTED) === "1";
+    const savedPaused = safeGetItem(STORAGE_PAUSED) === "1";
+
     ctrl.tracks = tracks;
     ctrl.disposed = false;
-    ctrl.trackIndex = 0;
-    ctrl.userPaused = false;
+    ctrl.trackIndex = initialIndex;
+    ctrl.userPaused = savedPaused;
+    ctrl.muted = savedMuted;
+    ctrl.volume = savedVolume;
     ctrl.endingFadeStarted = false;
     ctrl.consecutiveErrors = 0;
     ctrl.switching = false;
 
+    // Sync client-only persisted preferences asynchronously after mount so SSR
+    // hydration stays identical and React avoids cascading synchronous renders.
+    queueMicrotask(() => {
+      if (ctrl.disposed) return;
+      setTrackIndex(initialIndex);
+      setVolume(savedVolume);
+      setIsMuted(savedMuted);
+      if (savedPaused) {
+        setIsPlaying(false);
+        setAwaitingGesture(false);
+      }
+    });
+
+    // Always start the newly chosen track from 0:00 on a full page refresh.
     audio.loop = false;
     audio.preload = "metadata";
+    audio.muted = savedMuted;
     audio.volume = 0;
-    audio.src = tracks[0].src;
+    audio.src = tracks[initialIndex].src;
+    audio.currentTime = 0;
 
     const stopWaitingForInteraction = () => {
       if (!ctrl.waitingForInteraction) return;
@@ -165,7 +266,6 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
     };
 
     const onFirstInteraction = (event: Event) => {
-      // Let direct clicks on our own play/mute controls handle themselves.
       if (
         event.target instanceof Node &&
         controlsRef.current?.contains(event.target)
@@ -179,7 +279,7 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
     };
 
     const waitForInteraction = () => {
-      if (ctrl.waitingForInteraction || ctrl.disposed) return;
+      if (ctrl.waitingForInteraction || ctrl.disposed || ctrl.userPaused) return;
       ctrl.waitingForInteraction = true;
       window.addEventListener("pointerdown", onFirstInteraction, true);
       window.addEventListener("keydown", onFirstInteraction, true);
@@ -187,10 +287,14 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
 
     const playTrackAt = (nextIndex: number) => {
       if (ctrl.disposed || ctrl.tracks.length === 0) return;
-      const wrapped = ((nextIndex % ctrl.tracks.length) + ctrl.tracks.length) % ctrl.tracks.length;
+      const wrapped =
+        ((nextIndex % ctrl.tracks.length) + ctrl.tracks.length) %
+        ctrl.tracks.length;
       ctrl.trackIndex = wrapped;
       ctrl.endingFadeStarted = false;
       ctrl.switching = true;
+      sessionChosenIndex = wrapped;
+      safeSetItem(STORAGE_LAST_SRC, ctrl.tracks[wrapped].src);
       setTrackIndex(wrapped);
 
       cancelFade();
@@ -210,7 +314,7 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
           setIsPlaying(true);
           setAwaitingGesture(false);
           if (!ctrl.muted) {
-            fadeVolume(audio, TARGET_VOLUME, SWITCH_FADE_IN_MS);
+            fadeVolume(audio, ctrl.volume, SWITCH_FADE_IN_MS);
           }
         })
         .catch(() => {
@@ -223,11 +327,19 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
     };
 
     const onTimeUpdate = () => {
-      if (ctrl.disposed || ctrl.muted || ctrl.userPaused || ctrl.switching || ctrl.endingFadeStarted) {
+      if (
+        ctrl.disposed ||
+        ctrl.muted ||
+        ctrl.userPaused ||
+        ctrl.switching ||
+        ctrl.endingFadeStarted
+      ) {
         return;
       }
       const { duration, currentTime } = audio;
-      if (!Number.isFinite(duration) || duration <= END_FADE_LEAD_SECONDS * 2) return;
+      if (!Number.isFinite(duration) || duration <= END_FADE_LEAD_SECONDS * 2) {
+        return;
+      }
       const remaining = duration - currentTime;
       if (remaining > 0 && remaining <= END_FADE_LEAD_SECONDS) {
         ctrl.endingFadeStarted = true;
@@ -244,7 +356,6 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
       if (ctrl.disposed) return;
       ctrl.consecutiveErrors += 1;
       cancelFade();
-      // Gracefully skip to the next track; stop if every track failed.
       if (!ctrl.userPaused && ctrl.consecutiveErrors < ctrl.tracks.length) {
         playTrackAt(ctrl.trackIndex + 1);
       } else {
@@ -267,24 +378,27 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
     audio.addEventListener("play", onPlayEvent);
     audio.addEventListener("pause", onPauseEvent);
 
-    // Attempt autoplay once; if blocked by browser policy, wait cleanly for first click/tap.
-    void audio
-      .play()
-      .then(() => {
-        if (ctrl.disposed) return;
-        ctrl.consecutiveErrors = 0;
-        setIsPlaying(true);
-        setAwaitingGesture(false);
-        if (!ctrl.muted) {
-          fadeVolume(audio, TARGET_VOLUME, START_FADE_MS);
-        }
-      })
-      .catch(() => {
-        if (ctrl.disposed) return;
-        setIsPlaying(false);
-        setAwaitingGesture(true);
-        waitForInteraction();
-      });
+    // If the visitor explicitly paused before refresh, keep paused with the
+    // newly chosen song ready to start from 0:00; otherwise attempt autoplay once.
+    if (!savedPaused) {
+      void audio
+        .play()
+        .then(() => {
+          if (ctrl.disposed) return;
+          ctrl.consecutiveErrors = 0;
+          setIsPlaying(true);
+          setAwaitingGesture(false);
+          if (!ctrl.muted) {
+            fadeVolume(audio, ctrl.volume, START_FADE_MS);
+          }
+        })
+        .catch(() => {
+          if (ctrl.disposed) return;
+          setIsPlaying(false);
+          setAwaitingGesture(true);
+          waitForInteraction();
+        });
+    }
 
     return () => {
       ctrl.disposed = true;
@@ -297,7 +411,7 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
       audio.removeEventListener("pause", onPauseEvent);
       audio.pause();
     };
-    // Intentionally keyed only on the immutable playlist URLs so UI re-renders never restart playback.
+    // Intentionally keyed only on immutable playlist URLs so UI re-renders never restart playback.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trackKey]);
 
@@ -308,6 +422,7 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
 
     if (isPlaying && !audio.paused) {
       ctrl.userPaused = true;
+      safeSetItem(STORAGE_PAUSED, "1");
       setIsPlaying(false);
       setAwaitingGesture(false);
       fadeVolume(audio, 0, PAUSE_FADE_MS, () => {
@@ -318,6 +433,7 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
     } else {
       ctrl.userPaused = false;
       ctrl.endingFadeStarted = false;
+      safeSetItem(STORAGE_PAUSED, "0");
       beginPlayback(START_FADE_MS, true);
     }
   };
@@ -329,6 +445,7 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
 
     const nextMuted = !ctrl.muted;
     ctrl.muted = nextMuted;
+    safeSetItem(STORAGE_MUTED, nextMuted ? "1" : "0");
     setIsMuted(nextMuted);
 
     if (nextMuted) {
@@ -341,14 +458,32 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
       audio.muted = false;
       if (!audio.paused) {
         audio.volume = 0;
-        fadeVolume(audio, TARGET_VOLUME, MUTE_FADE_MS);
+        fadeVolume(audio, ctrl.volume, MUTE_FADE_MS);
       } else {
-        audio.volume = TARGET_VOLUME;
+        audio.volume = ctrl.volume;
       }
     }
   };
 
-  const [locking, setLocking] = useState(false);
+  const handleVolumeChange = (nextRaw: number) => {
+    const audio = audioRef.current;
+    const ctrl = ctrlRef.current;
+    const nextVol = Math.max(MIN_VOLUME, Math.min(1, nextRaw));
+    ctrl.volume = nextVol;
+    setVolume(nextVol);
+    safeSetItem(STORAGE_VOLUME, nextVol.toFixed(2));
+
+    if (ctrl.muted) {
+      ctrl.muted = false;
+      setIsMuted(false);
+      safeSetItem(STORAGE_MUTED, "0");
+    }
+    if (audio) {
+      cancelFade();
+      audio.muted = false;
+      audio.volume = nextVol;
+    }
+  };
 
   const handleLock = async () => {
     if (locking) return;
@@ -415,7 +550,11 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
       >
         <button
           type="button"
-          className={awaitingGesture && !isPlaying ? `${styles.button} ${styles.promptButton}` : styles.button}
+          className={
+            awaitingGesture && !isPlaying
+              ? `${styles.button} ${styles.promptButton}`
+              : styles.button
+          }
           onClick={handleTogglePlay}
           aria-label={isPlaying ? "Pause background music" : "Play background music"}
           aria-pressed={isPlaying}
@@ -461,6 +600,17 @@ export function BackgroundMusic({ tracks }: { tracks: MusicTrack[] }) {
             </svg>
           )}
         </button>
+
+        <input
+          type="range"
+          min={MIN_VOLUME}
+          max={1}
+          step={0.05}
+          value={isMuted ? 0 : volume}
+          onChange={(event) => handleVolumeChange(Number.parseFloat(event.target.value))}
+          className={styles.volumeSlider}
+          aria-label="Background music volume"
+        />
 
         <span className={styles.divider} aria-hidden="true" />
 

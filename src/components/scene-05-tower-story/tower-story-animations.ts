@@ -14,38 +14,43 @@ export const ladder = {
 export function animateTower(host: HTMLElement) {
   const stage = host.querySelector<HTMLElement>("[data-stage]")!;
   gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
   const media = gsap.matchMedia(stage);
   media.add(
     {
       motion: "(prefers-reduced-motion: no-preference)",
-      mobile: "(max-width: 767px) and (max-aspect-ratio: 1/1)",
+      mobilePortrait: "(max-width: 767px) and (max-aspect-ratio: 1/1)",
+      mobileWidth: "(max-width: 767px)",
     },
     (context) => {
       if (!context.conditions?.motion) return;
-      const isMobile = Boolean(context.conditions.mobile);
+      const isMobilePortrait = Boolean(context.conditions.mobilePortrait);
+      const isCompactTouch = Boolean(context.conditions.mobileWidth);
       host.dataset.animated = "";
-    const air = createGardenAir(stage.querySelector<HTMLCanvasElement>("[data-air]")!);
-    const camera = stage.querySelector<SVGElement>("[data-camera]")!;
-    camera.setAttribute("transform", "translate(1024 610) scale(1.32) translate(-960 -640)");
+      const air = createGardenAir(stage.querySelector<HTMLCanvasElement>("[data-air]")!);
+      const camera = stage.querySelector<SVGElement>("[data-camera]")!;
+      camera.setAttribute("transform", "translate(1024 610) scale(1.32) translate(-960 -640)");
 
-    const state: { film?: gsap.core.Timeline; trigger?: ScrollTrigger } = {};
-    const syncEntered = () => {
-      const entered = (state.trigger?.progress ?? 0) > 0 || (state.film?.progress() ?? 0) > 0;
-      host.toggleAttribute("data-entered", entered);
-    };
-    const tick = (time: number) => air?.tick(time);
-    const sync = (trigger: ScrollTrigger) => {
-      state.trigger = trigger;
-      syncEntered();
-      if (trigger.isActive) gsap.ticker.add(tick);
-      else gsap.ticker.remove(tick);
-    };
-    const film = gsap.timeline({
-      defaults: {ease: "sine.inOut"},
-      onUpdate: syncEntered,
-      scrollTrigger: {
-        trigger: host, pin: stage, start: "top top", end: () => "+=" + stage.offsetHeight * 8.5 * adventureEnd / 190,
-        scrub: .55, invalidateOnRefresh: true, onRefresh: sync, onToggle: sync,
+      const state: { film?: gsap.core.Timeline; trigger?: ScrollTrigger } = {};
+      const syncEntered = () => {
+        const entered = (state.trigger?.progress ?? 0) > 0 || (state.film?.progress() ?? 0) > 0;
+        host.toggleAttribute("data-entered", entered);
+      };
+      const tick = (time: number) => air?.tick(time);
+      const sync = (trigger: ScrollTrigger) => {
+        state.trigger = trigger;
+        syncEntered();
+        if (trigger.isActive) gsap.ticker.add(tick);
+        else gsap.ticker.remove(tick);
+      };
+      const scrollScale = isCompactTouch ? 4.8 : 8.5;
+      const film = gsap.timeline({
+        defaults: {ease: "sine.inOut"},
+        onUpdate: syncEntered,
+        scrollTrigger: {
+          trigger: host, pin: stage, start: "top top",
+          end: () => "+=" + Math.round(stage.offsetHeight * scrollScale * adventureEnd / 190),
+          scrub: isCompactTouch ? .18 : .55, invalidateOnRefresh: true, onRefresh: sync, onToggle: sync,
         onUpdate(self) {
           state.trigger = self;
           syncEntered();
@@ -81,7 +86,7 @@ export function animateTower(host: HTMLElement) {
       // Deactivate the tower background once Chapter I is fully opaque so no
       // textless tower frame ever lingers or bleeds through later chapters.
       .set("[data-tower-bg]", {autoAlpha: 0}, 163.5);
-    addArchAdventure(film, isMobile);
+    addArchAdventure(film, isMobilePortrait);
     if (air) film.to(air.wind, {life: .55, travel: .5, duration: 8}, 0)
       .to(air.wind, {life: 1, travel: 1, duration: 13}, 124);
 

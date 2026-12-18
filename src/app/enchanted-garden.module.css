@@ -1,5 +1,5 @@
 .host { position: relative; z-index: 2; }
-.host[data-animated] { margin-top: -100vh; margin-top: -100svh; }
+.host[data-animated] { margin-top: -100vh; margin-top: calc(var(--vh-stage, 100dvh) * -1); }
 .host[data-animated]:not([data-entered]) .stage { visibility: hidden; pointer-events: none; }
 
 .stage {
@@ -9,7 +9,7 @@
   background: #442c41;
   color: #fff4e8;
 }
-.host[data-animated] .stage { height: 100vh; height: 100svh; }
+.host[data-animated] .stage { height: 100vh; height: var(--vh-stage, 100dvh); }
 .world, .fog, .lastShot, .stage [data-vines], .leftShade, .rightShade,
 .lowShade, .soft, .sunlight, .petalLight, .air {
   position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
@@ -70,7 +70,7 @@
 .petalLight { background: #dba9bd url("/petal-sweep.webp") 63% center / cover no-repeat; }
 
 /* Static book-like reading order for reduced motion, including before hydration. */
-.host:not([data-animated]) .stage { min-height: 100svh; }
+.host:not([data-animated]) .stage { min-height: var(--vh-stage, 100dvh); }
 .host:not([data-animated]) .verses {
   display: grid; gap: clamp(3rem, 9vh, 7rem); padding: clamp(3.5rem, 8vh, 5.5rem) 8% 10vh;
   background: linear-gradient(105deg, #2a2035b5, #38243691);
@@ -79,27 +79,59 @@
 .host:not([data-animated]) .ordinary { justify-self: center; }
 .host:not([data-animated]) :is(.soft, .petalLight, .air, .lastShot, [data-vines], .leftShade, .rightShade, .lowShade) { display: none; }
 
-@media (max-width: 900px) and (orientation: portrait) {
+@media (min-width: 768px) and (max-width: 900px) and (orientation: portrait) {
   .world { background-position: 59% 50%; }
   .lastShot { background-image: url("/meadow-dusk-mobile.webp"); }
-  .heading { gap: .6rem; }
-  .heading h2 { font-size: .62rem; gap: .65rem; letter-spacing: .15em; }
-  .heading i { width: 1rem; }
-  .verses p { font-size: clamp(2.2rem, 8.4vw, 3.85rem); }
-  .sunshine { left: 7%; top: 58%; max-width: 86%; }
-  .warmth { right: 7%; top: 30%; max-width: 86%; }
-  .ordinary { width: 90%; bottom: 11%; }
+  .verses p { font-size: clamp(2.1rem, 5.2vw, 3.1rem); }
+  .sunshine { left: 7%; top: 58%; max-width: 82%; }
+  .warmth { right: 7%; top: 32%; max-width: 82%; }
+  .ordinary { width: 88%; bottom: 11%; }
   .portrait, .soft { background-position: 56% 38%; }
-  .leftShade { background: linear-gradient(45deg, #28192cca, #30213166 46%, transparent 84%); }
-  .rightShade { background: linear-gradient(235deg, #24182ac7, #41293f82 39%, transparent 85%); }
   .stage [data-vines] { overflow: visible; }
 }
 
-@media (max-width: 375px) and (orientation: portrait), (max-height: 640px) and (orientation: portrait) {
-  .verses p { font-size: clamp(1.75rem, 7.6vw, 2.3rem); line-height: 1.08; }
-  .sunshine { left: 6%; top: 55%; max-width: 88%; }
-  .warmth { right: 6%; top: 28%; max-width: 88%; }
-  .ordinary { width: 92%; bottom: 10%; }
+@media (max-width: 767px) and (orientation: portrait) {
+  .world { background-position: 60% 48%; }
+  .lastShot { background-image: url("/meadow-dusk-mobile.webp"); }
+  .verses p {
+    opacity: .82;
+    font-size: clamp(1.42rem, 5.4vw, 1.88rem);
+    line-height: 1.14;
+    text-shadow: 0 2px 16px rgba(20, 10, 26, 0.9);
+  }
+  .sunshine {
+    left: 6%;
+    top: auto;
+    bottom: max(4.9rem, calc(env(safe-area-inset-bottom) + 4.5rem));
+    translate: none;
+    max-width: 86%;
+  }
+  .warmth {
+    right: 6%;
+    top: auto;
+    bottom: max(4.9rem, calc(env(safe-area-inset-bottom) + 4.5rem));
+    translate: none;
+    max-width: 86%;
+  }
+  .ordinary {
+    left: 50%;
+    top: auto;
+    bottom: max(4.9rem, calc(env(safe-area-inset-bottom) + 4.5rem));
+    translate: -50% 0;
+    width: 88%;
+  }
+  .portrait, .soft { background-position: 56% 36%; }
+  .leftShade, .rightShade, .lowShade {
+    background: linear-gradient(0deg, #1b0f24dc 0%, #24152e88 20%, transparent 42%);
+  }
+  .stage [data-vines] { overflow: visible; }
+}
+
+@media (max-width: 360px) and (orientation: portrait), (max-width: 767px) and (max-height: 640px) and (orientation: portrait) {
+  .verses p { font-size: clamp(1.18rem, 5vw, 1.44rem); line-height: 1.12; }
+  .sunshine { left: 5%; bottom: max(4.1rem, calc(env(safe-area-inset-bottom) + 3.85rem)); max-width: 88%; }
+  .warmth { right: 5%; bottom: max(4.1rem, calc(env(safe-area-inset-bottom) + 3.85rem)); max-width: 88%; }
+  .ordinary { width: 90%; bottom: max(4.1rem, calc(env(safe-area-inset-bottom) + 3.85rem)); }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {

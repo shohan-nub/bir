@@ -18,40 +18,48 @@ export function EnchantedGarden() {
     const canvas = airRef.current;
     if (!host || !stage || !canvas) return;
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const media = gsap.matchMedia(stage);
     // matchMedia owns a scoped GSAP context, including the single pin and timeline.
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      host.dataset.animated = "";
-      const air = createGardenAir(canvas);
-      const q = gsap.utils.selector(stage);
-      let playing = false;
-      const state: { film?: gsap.core.Timeline; trigger?: ScrollTrigger } = {};
-      const syncEntered = () => {
-        const entered = (state.trigger?.progress ?? 0) > 0 || (state.film?.progress() ?? 0) > 0;
-        host.toggleAttribute("data-entered", entered);
-      };
-      const sync = (trigger: ScrollTrigger) => {
-        state.trigger = trigger;
-        syncEntered();
-        playing = trigger.isActive;
-        if (!air) return;
-        if (playing) gsap.ticker.add(air.tick);
-        else gsap.ticker.remove(air.tick);
-      };
+    media.add(
+      {
+        motion: "(prefers-reduced-motion: no-preference)",
+        mobile: "(max-width: 767px)",
+      },
+      (context) => {
+        if (!context.conditions?.motion) return;
+        const isMobile = Boolean(context.conditions.mobile);
+        host.dataset.animated = "";
+        const air = createGardenAir(canvas);
+        const q = gsap.utils.selector(stage);
+        let playing = false;
+        const state: { film?: gsap.core.Timeline; trigger?: ScrollTrigger } = {};
+        const syncEntered = () => {
+          const entered = (state.trigger?.progress ?? 0) > 0 || (state.film?.progress() ?? 0) > 0;
+          host.toggleAttribute("data-entered", entered);
+        };
+        const sync = (trigger: ScrollTrigger) => {
+          state.trigger = trigger;
+          syncEntered();
+          playing = trigger.isActive;
+          if (!air) return;
+          if (playing) gsap.ticker.add(air.tick);
+          else gsap.ticker.remove(air.tick);
+        };
 
-      const stems = [...stage.querySelectorAll<SVGPathElement>("[data-stem]")];
-      stage.querySelectorAll<SVGGElement>("[data-flower]").forEach((flower, index) => {
-        const stem = stems[index % stems.length];
-        const along = (.045 + Math.floor(index / 3) * .074) * stem.getTotalLength();
-        const {x, y} = stem.getPointAtLength(along);
-        gsap.set(flower, { attr: { transform: `translate(${x} ${y})` } });
-      });
-      const film = gsap.timeline({
-        defaults: {ease: "none"},
-        scrollTrigger: {
-          trigger: host, pin: stage, start: "top top",
-          end: () => "+=" + Math.round(stage.offsetHeight * 5),
-          scrub: .55, invalidateOnRefresh: true, onRefresh: sync, onToggle: sync,
+        const stems = [...stage.querySelectorAll<SVGPathElement>("[data-stem]")];
+        stage.querySelectorAll<SVGGElement>("[data-flower]").forEach((flower, index) => {
+          const stem = stems[index % stems.length];
+          const along = (.045 + Math.floor(index / 3) * .074) * stem.getTotalLength();
+          const {x, y} = stem.getPointAtLength(along);
+          gsap.set(flower, { attr: { transform: `translate(${x} ${y})` } });
+        });
+        const film = gsap.timeline({
+          defaults: {ease: "none"},
+          scrollTrigger: {
+            trigger: host, pin: stage, start: "top top",
+            end: () => "+=" + Math.round(stage.offsetHeight * (isMobile ? 2.85 : 5)),
+            scrub: isMobile ? .18 : .55, invalidateOnRefresh: true, onRefresh: sync, onToggle: sync,
           onUpdate(trigger) {
             state.trigger = trigger;
             syncEntered();

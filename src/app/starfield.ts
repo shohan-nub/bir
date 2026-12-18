@@ -22,17 +22,20 @@ export function createStarfield(canvas: HTMLCanvasElement, anchor: HTMLElement) 
     height = canvas.clientHeight;
     centerY = anchor.offsetTop;
     orbitWidth = anchor.offsetWidth;
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.6);
+    const mobile = width < 700;
+    const ratio = Math.min(window.devicePixelRatio || 1, mobile ? 1.15 : 1.6);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 
   function draw(time: number) {
-    if (!ctx || document.hidden || time - lastFrame < 1 / 32) return;
+    const mobile = width < 700;
+    const frameInterval = mobile ? 1 / 24 : 1 / 32;
+    if (!ctx || document.hidden || time - lastFrame < frameInterval) return;
     lastFrame = time;
     ctx.clearRect(0, 0, width, height);
-    for (let i = 0; i < (width < 600 ? 135 : stars.length); i++) {
+    for (let i = 0; i < (mobile ? 95 : stars.length); i++) {
       const star = stars[i];
       const zoom = 1 + motion.travel * (.18 + star.depth * 1.55);
       const x = (star.x - .5) * width * zoom + width / 2;
@@ -47,7 +50,9 @@ export function createStarfield(canvas: HTMLCanvasElement, anchor: HTMLElement) 
       }
     }
     const scale = 1 + motion.travel * .7;
-    for (const mote of dust) {
+    const dustCount = mobile ? 30 : dust.length;
+    for (let i = 0; i < dustCount; i++) {
+      const mote = dust[i];
       const angle = mote.phase + time * (.04 + mote.depth * .08) + motion.travel * 1.7;
       const radius = orbitWidth * (.08 + mote.x * .32) * scale;
       const x = Math.cos(angle) * radius;

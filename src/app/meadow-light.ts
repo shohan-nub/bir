@@ -16,7 +16,8 @@ export function createMeadowLight(canvas: HTMLCanvasElement) {
   const resize = () => {
     width = canvas.clientWidth;
     height = canvas.clientHeight;
-    const pixelRatio = Math.min(devicePixelRatio || 1, 1.5);
+    const mobile = width < 700;
+    const pixelRatio = Math.min(devicePixelRatio || 1, mobile ? 1.15 : 1.5);
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -26,10 +27,12 @@ export function createMeadowLight(canvas: HTMLCanvasElement) {
   observer.observe(canvas);
 
   function draw(time: number) {
-    if (!context || document.hidden || time - previous < 1 / 30) return;
+    const mobile = width < 700;
+    const frameInterval = mobile ? 1 / 24 : 1 / 30;
+    if (!context || document.hidden || time - previous < frameInterval) return;
     previous = time;
     context.clearRect(0, 0, width, height);
-    const count = width < 650 ? 42 : motes.length;
+    const count = mobile ? 28 : motes.length;
     for (let i = 0; i < count; i++) {
       const { x, y, depth, phase } = motes[i];
       const angle = time * (.12 + depth * .14) + phase;
