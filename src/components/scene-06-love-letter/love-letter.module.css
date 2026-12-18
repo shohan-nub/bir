@@ -76,7 +76,7 @@
   position: relative;
   z-index: 1;
   box-sizing: border-box;
-  width: min(88vw, calc(100% - 2rem));
+  width: min(88vw, 72rem, calc(100% - 2rem));
   max-width: none;
   margin: clamp(4.5rem, 9vh, 7.5rem) auto 0;
   padding: clamp(5rem, 6.5vw, 6.8rem) clamp(2rem, 6vw, 6.6rem) clamp(4.5rem, 7.5vw, 7.6rem);
@@ -312,6 +312,19 @@
   .paperSideEdge { width: 1.45rem; top: .75rem; bottom: .75rem; }
   .paperSideLeft { left: -.75rem; }
   .paperSideRight { right: -.75rem; }
+}
+
+@media (max-width: 375px) {
+  .sceneFrame { padding-inline: .65rem; }
+  .letter { width: min(95vw, 100%); margin-top: 3.2rem; padding: 4.1rem 1.15rem 3.3rem; }
+  .letter h1 { font-size: 1.28rem; }
+  .letter h2 { font-size: .96rem; margin-bottom: 2.2rem; }
+  .letter p { font-size: .88rem; line-height: 1.48; }
+  .waxSeal { top: 1.85rem; right: 1.1rem; width: 2.35rem; }
+  .driedFlowers { width: 8.5rem; left: -4.2rem; }
+  .inkBottle { width: 3.1rem; right: -.6rem; }
+  .fountainPen { width: 6.5rem; right: -2.2rem; }
+  .vintageEnvelope { width: 6.2rem; left: -2.2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

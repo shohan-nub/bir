@@ -1,24 +1,33 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import type { Metadata } from "next";
-import { BackgroundMusic } from "@/components/background-music/BackgroundMusic";
+import { MagicWandCursor } from "@/components/magic-wand-cursor/MagicWandCursor";
 import "./globals.css";
 
-const backgroundMusicAvailable = existsSync(
-  join(process.cwd(), "public", "audio", "background-music.mp3"),
-);
-
 export const metadata: Metadata = {
-  title: "The Beginning · Scene 01",
-  description: "Somewhere, a beautiful story was waiting to begin.",
+  title: "Private Storybook",
+  description: "Private access required.",
   icons: { icon: "/north-star.svg" },
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: {
+      index: false,
+      follow: false,
+      noarchive: true,
+      nosnippet: true,
+      noimageindex: true,
+    },
+  },
+  other: {
+    robots: "noindex, nofollow, noarchive, nosnippet, noimageindex",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="antialiased">
       <body>
-        <BackgroundMusic available={backgroundMusicAvailable} />
+        <MagicWandCursor />
         {children}
       </body>
     </html>

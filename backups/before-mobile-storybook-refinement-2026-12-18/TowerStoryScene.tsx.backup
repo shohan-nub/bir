@@ -1,0 +1,69 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
+import { BookNarration, ForestFrames, StaticForest } from "./ForestFrames";
+import { bookTitle } from "./storybook";
+import balcony from "./balcony.webp";
+import { animateTower, ladder } from "./tower-story-animations";
+import s from "./tower-story.module.css";
+
+const heroArt = "/images/khadijah-fairytale/scene-05-hero";
+
+const princessArt = "/images/khadijah-fairytale/scene-05-princess-poses";
+
+function WoodenLadder() {
+  return <g data-ladder opacity="0" transform={`translate(${ladder.x} ${ladder.y}) rotate(${ladder.angle})`}>
+    <defs>
+      <linearGradient id="tower-ash"><stop stopColor="#47281c"/><stop offset=".28" stopColor="#b07a48"/><stop offset=".49" stopColor="#e1b47e"/><stop offset=".73" stopColor="#97613b"/><stop offset="1" stopColor="#583421"/></linearGradient>
+      <linearGradient id="tower-rung" x2="0" y2="1"><stop stopColor="#e1b88b"/><stop offset=".45" stopColor="#b98555"/><stop offset="1" stopColor="#593723"/></linearGradient>
+    </defs>
+    {Array.from({length: 25}, (_, i) => <rect key={i} x="-15" y={-(i + 1) * ladder.pitch} width="30" height="4" rx="1.7" fill="url(#tower-rung)" />)}
+    {[-17, 12].map(x => <rect key={x} x={x} y="-519" width="6" height="519" rx="2" fill="url(#tower-ash)" />)}
+  </g>;
+}
+
+function TowerTableau() {
+  return <svg viewBox="0 0 1536 1024" className={s.world} data-tower-bg aria-hidden="true">
+    <g data-camera>
+      <image href={balcony.src} width="1536" height="1024" />
+      <WoodenLadder />
+      <image data-balcony-princess opacity="0" href={`${princessArt}/princess-balcony-looking-down.webp`} x="1011" y="353" width="62" height="143" preserveAspectRatio="xMidYMid meet" />
+      <g data-climb transform="translate(1019 633)">
+        <image data-descent-early opacity="0" href={`${princessArt}/princess-descent-upper.webp`}
+          x="-32" y="-179" width="76" height="180" />
+        <image data-descent-late opacity="0" href={`${princessArt}/princess-descent-middle.webp`}
+          x="-69" y="-26" width="76" height="181" transform="rotate(8 -40 120)" />
+      </g>
+      <image data-ground-princess href={`${princessArt}/princess-ground-facing-hero.webp`} x="973" y="692" width="94" height="218" preserveAspectRatio="xMidYMid meet" />
+      <image data-enter opacity="0" href={`${heroArt}/hero-walking-toward-princess.png`} x="804" y="684" width="158" height="237" />
+      <image data-amazed opacity="0" href={`${heroArt}/wonder.webp`} x="817" y="684" width="80" height="237" />
+      <image data-arrival opacity="0" href={`${heroArt}/hero-arriving-with-ladder.png`} x="835" y="677" width="166" height="249" />
+      <image data-brace opacity="0" href={`${heroArt}/bracing-ladder.webp`} x="894" y="669" width="99" height="244" />
+      <image data-glance opacity="0" href={`${heroArt}/hero-looking-up.png`} x="797" y="682" width="158" height="237" />
+      <image data-walk href={`${heroArt}/hero-walking-toward-princess.png`} x="844" y="655" width="174" height="261" />
+      <image data-close opacity="0" href={`${heroArt}/meeting.webp`} x="892" y="669" width="64" height="241" />
+    </g>
+  </svg>;
+}
+
+export function TowerStoryScene() {
+  const root = useRef<HTMLElement>(null);
+  useLayoutEffect(() => root.current ? animateTower(root.current) : undefined, []);
+
+  return <section id="scene-05" className={s.host} ref={root} aria-label={bookTitle}>
+    <div className={s.stage} data-stage>
+        <div className={s.frame} role="img" aria-label="Princess Khadijah waits on the flower-covered balcony as a young traveler approaches. He brings a ladder, and she descends before they explore the enchanted forest, cross a crystal stream, drive off the witches together, follow a trail of golden lights, and stand hand in hand beneath the purple wisteria arch facing the glowing sunset.">
+        <div className={s.backdrop} data-tower-bg style={{backgroundImage: `url(${balcony.src})`}} />
+        <TowerTableau />
+        <ForestFrames />
+        <div className={s.mist} data-mist />
+        <canvas className={s.air} data-air />
+        <div className={s.outroVeil} data-outro-veil aria-hidden="true" />
+      </div>
+      <div className={s.scrim} />
+      <BookNarration />
+      <div className={s.petals} data-entry aria-hidden="true" />
+    </div>
+    <StaticForest />
+  </section>;
+}

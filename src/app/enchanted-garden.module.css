@@ -72,27 +72,34 @@
 /* Static book-like reading order for reduced motion, including before hydration. */
 .host:not([data-animated]) .stage { min-height: 100svh; }
 .host:not([data-animated]) .verses {
-  display: grid; gap: clamp(3rem, 9vh, 7rem); padding: max(7rem, 16vh) 8% 10vh;
+  display: grid; gap: clamp(3rem, 9vh, 7rem); padding: clamp(3.5rem, 8vh, 5.5rem) 8% 10vh;
   background: linear-gradient(105deg, #2a2035b5, #38243691);
 }
 .host:not([data-animated]) .verses p { translate: none; }
 .host:not([data-animated]) .ordinary { justify-self: center; }
 .host:not([data-animated]) :is(.soft, .petalLight, .air, .lastShot, [data-vines], .leftShade, .rightShade, .lowShade) { display: none; }
 
-@media (max-width: 720px) and (orientation: portrait) {
+@media (max-width: 900px) and (orientation: portrait) {
   .world { background-position: 59% 50%; }
   .lastShot { background-image: url("/meadow-dusk-mobile.webp"); }
   .heading { gap: .6rem; }
   .heading h2 { font-size: .62rem; gap: .65rem; letter-spacing: .15em; }
   .heading i { width: 1rem; }
-  .verses p { font-size: clamp(2.45rem, 9.6vw, 4.1rem); }
-  .sunshine { left: 7%; top: 60%; }
-  .warmth { right: 7%; top: 32%; }
-  .ordinary { width: 94%; bottom: 12%; }
-  .portrait, .soft { background-position: 57% 44%; }
+  .verses p { font-size: clamp(2.2rem, 8.4vw, 3.85rem); }
+  .sunshine { left: 7%; top: 58%; max-width: 86%; }
+  .warmth { right: 7%; top: 30%; max-width: 86%; }
+  .ordinary { width: 90%; bottom: 11%; }
+  .portrait, .soft { background-position: 56% 38%; }
   .leftShade { background: linear-gradient(45deg, #28192cca, #30213166 46%, transparent 84%); }
   .rightShade { background: linear-gradient(235deg, #24182ac7, #41293f82 39%, transparent 85%); }
   .stage [data-vines] { overflow: visible; }
+}
+
+@media (max-width: 375px) and (orientation: portrait), (max-height: 640px) and (orientation: portrait) {
+  .verses p { font-size: clamp(1.75rem, 7.6vw, 2.3rem); line-height: 1.08; }
+  .sunshine { left: 6%; top: 55%; max-width: 88%; }
+  .warmth { right: 6%; top: 28%; max-width: 88%; }
+  .ordinary { width: 92%; bottom: 10%; }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {

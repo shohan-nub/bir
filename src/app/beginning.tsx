@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Compass, Constellations, StarSystem } from "./celestial-art";
+import { Constellations, StarSystem } from "./celestial-art";
 import { createStarfield } from "./starfield";
 
 export function Beginning() {
@@ -25,7 +25,7 @@ export function Beginning() {
       const entrance = gsap.timeline({ defaults: { ease: "power2.out" } });
       entrance.fromTo(".night-veil", { opacity: 1 }, { opacity: 0, duration: 1.65 }, 0)
         .from(".star-system", { opacity: 0, scale: .78, duration: 1.65 }, .27)
-        .from(".scene-heading, .scene-footer, .corner", { opacity: 0, duration: 1.15 }, .5)
+        .from(".scene-footer, .corner", { opacity: 0, duration: 1.15 }, .5)
         .from(".narration, .story-ornament", { opacity: 0, y: 10, duration: 1.35 }, .68);
       if (field) entrance.to(field.motion, { light: 1, duration: 1.4 }, .35);
 
@@ -34,7 +34,7 @@ export function Beginning() {
         scrollTrigger: {
           trigger: stage, pin: true, start: "top top",
           end: () => "+=" + Math.round(stage.offsetHeight * 2.65),
-          scrub: .8, invalidateOnRefresh: true, anticipatePin: 1,
+          scrub: .7, invalidateOnRefresh: true, anticipatePin: 1,
           onUpdate(self) {
             if (!cue.current) return;
             const label = self.progress >= .98 ? "Replay scene" : self.progress > .04 ? "Scroll to continue" : "Scroll to begin";
@@ -44,16 +44,16 @@ export function Beginning() {
         },
       });
       trigger.current = journey.scrollTrigger ?? null;
-      journey.to(".nebula", { scale: 1.34, duration: 1 }, 0)
-        .to(".constellations", { scale: 1.6, opacity: 0, duration: .78 }, 0)
-        .to(".orbits", { scale: 1.65, rotation: 15, opacity: .4, duration: .86 }, 0)
-        .to(".sun", { scale: 1.8, duration: .76 }, 0)
-        .to(".verse-one", { autoAlpha: 0, y: -16, duration: .17 }, .18)
-        .fromTo(".verse-two", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .2 }, .35)
-        .to(".verse-two, .story-ornament", { autoAlpha: 0, duration: .13 }, .79)
-        .to(".scene-heading, .corner, .scene-meter", { autoAlpha: 0, duration: .12 }, .85)
-        .to(".sun", { scale: 12, duration: .24, ease: "power2.in" }, .76)
-        .fromTo(".bloom", { scale: .02, opacity: 0 }, { scale: 1, opacity: 1, duration: .2, ease: "power2.in" }, .8)
+      journey.to(".nebula", { scale: 1.24, yPercent: -2.5, duration: 1 }, 0)
+        .to(".constellations", { scale: 1.42, opacity: 0, duration: .78 }, 0)
+        .to(".orbits", { scale: 1.48, rotation: 14, opacity: .4, duration: .86 }, 0)
+        .to(".sun", { scale: 1.72, duration: .76 }, 0)
+        .to(".verse-one", { autoAlpha: 0, y: -14, duration: .18, ease: "sine.inOut" }, .18)
+        .fromTo(".verse-two", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .21, ease: "sine.out" }, .35)
+        .to(".verse-two, .story-ornament", { autoAlpha: 0, duration: .14, ease: "sine.inOut" }, .78)
+        .to(".corner, .scene-meter", { autoAlpha: 0, duration: .13, ease: "sine.inOut" }, .84)
+        .to(".sun", { scale: 11, duration: .21, ease: "power2.inOut" }, .76)
+        .fromTo(".bloom", { scale: .02, opacity: 0 }, { scale: 1, opacity: 1, duration: .19, ease: "power2.inOut" }, .78)
         .to(".scroll-cue", { color: "#38281e", duration: .025 }, .975)
         .to(".scroll-cue svg", { rotation: 180, duration: .05 }, .95);
       if (field) journey.to(field.motion, { travel: 1, duration: 1 }, 0);
@@ -80,22 +80,13 @@ export function Beginning() {
   }
 
   return (
-    <main ref={scene} className="scene relative isolate overflow-hidden" aria-labelledby="scene-title">
+    <main ref={scene} className="scene relative isolate overflow-hidden" aria-label="The Beginning">
       <div className="nebula absolute inset-0" aria-hidden="true" />
       <div className="vignette absolute inset-0" aria-hidden="true" />
       <Constellations />
       <canvas ref={sky} className="sky absolute inset-0" aria-hidden="true" />
       <StarSystem />
       <div className="bloom" aria-hidden="true" />
-
-      <header className="scene-heading flex items-center">
-        <Compass />
-        <h1 id="scene-title" className="flex items-center">
-          <span className="scene-no">Scene 01</span>
-          <span className="name-divider" aria-hidden="true" />
-          <span>The Beginning</span>
-        </h1>
-      </header>
       <span className="corner top-corner" aria-hidden="true" />
       <div className="narration text-center">
         <p className="verse verse-one"><span>Before the universe knew</span>{" "}<em>what beauty was...</em></p>

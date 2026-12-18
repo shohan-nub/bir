@@ -1,8 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { Compass } from "@/app/celestial-art";
-import { BookNarration, Epilogue, ForestFrames, StaticForest } from "./ForestFrames";
+import { BookNarration, ForestFrames, StaticForest } from "./ForestFrames";
 import { bookTitle } from "./storybook";
 import balcony from "./balcony.webp";
 import { animateTower, ladder } from "./tower-story-animations";
@@ -24,7 +23,7 @@ function WoodenLadder() {
 }
 
 function TowerTableau() {
-  return <svg viewBox="0 0 1536 1024" className={s.world} aria-hidden="true">
+  return <svg viewBox="0 0 1536 1024" className={s.world} data-tower-bg aria-hidden="true">
     <g data-camera>
       <image href={balcony.src} width="1536" height="1024" />
       <WoodenLadder />
@@ -51,21 +50,20 @@ export function TowerStoryScene() {
   const root = useRef<HTMLElement>(null);
   useLayoutEffect(() => root.current ? animateTower(root.current) : undefined, []);
 
-  return <section id="scene-05" className={s.host} ref={root} aria-labelledby="tower-story-title">
+  return <section id="scene-05" className={s.host} ref={root} aria-label={bookTitle}>
     <div className={s.stage} data-stage>
-        <div className={s.frame} role="img" aria-label="Khadijah waits on the flower-covered balcony as a traveller approaches from behind. He brings a ladder, and she descends in two quiet moments before they meet, walk the forest path, drive off the witches and stand hand in hand at sunset.">
-        <div className={s.backdrop} style={{backgroundImage: `url(${balcony.src})`}} />
+        <div className={s.frame} role="img" aria-label="Princess Khadijah waits on the flower-covered balcony as Shohan approaches. He brings a ladder, and she descends before they explore the enchanted forest, cross a crystal stream, drive off the witches together, follow a trail of golden lights, and stand hand in hand beneath the purple wisteria arch facing the glowing sunset.">
+        <div className={s.backdrop} data-tower-bg style={{backgroundImage: `url(${balcony.src})`}} />
         <TowerTableau />
         <ForestFrames />
         <div className={s.mist} data-mist />
         <canvas className={s.air} data-air />
+        <div className={s.outroVeil} data-outro-veil aria-hidden="true" />
       </div>
       <div className={s.scrim} />
-      <header data-tower-heading className={s.heading}><Compass /><span>Scene 05</span><i /><h2 id="tower-story-title">{bookTitle}</h2></header>
       <BookNarration />
       <div className={s.petals} data-entry aria-hidden="true" />
     </div>
     <StaticForest />
-    <Epilogue />
   </section>;
 }

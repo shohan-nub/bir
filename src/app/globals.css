@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 :root {
   color-scheme: dark;
@@ -6,7 +6,7 @@
   color: #f5ece4;
 }
 
-body { margin: 0; }
+html, body { margin: 0; overflow-x: clip; }
 .scene {
   --frame-x: clamp(1.4rem, 3.9vw, 4.5rem);
   --frame-y: clamp(1.5rem, 4.6vh, 3rem);
@@ -140,6 +140,13 @@ body { margin: 0; }
 .scene-meter i:first-child { opacity: calc(1 - var(--progress) * .75); }
 .night-veil { background: #07040c; }
 
+@media (min-width: 641px) and (max-width: 1024px) and (orientation: portrait) {
+  .scene { --star-y: 35%; }
+  .star-anchor { width: clamp(19rem, 40vw, 25rem); }
+  .verse { font-size: clamp(2.85rem, 6vw, 4.3rem); line-height: 1.08; }
+  .narration { top: 53%; width: min(88%, 44rem); }
+}
+
 @media (max-width: 640px) {
   .scene { --star-y: 34.5%; }
   .scene-heading { gap: .65rem; }
@@ -147,12 +154,37 @@ body { margin: 0; }
   .scene-heading h1 { font-size: .62rem; gap: .65rem; letter-spacing: .18em; }
   .name-divider { width: 1.1rem; }
   .nebula { background-position: 47% center; }
-  .verse { font-size: clamp(2.55rem, 8.4vw, 3.3rem); line-height: 1.11; }
+  .star-anchor { width: clamp(14rem, 54vw, 19rem); }
+  .verse { font-size: clamp(2.25rem, 8.2vw, 3.25rem); line-height: 1.1; }
   .verse-two { max-width: 19ch; }
-  .narration { top: 51%; width: 94%; }
+  .narration { top: 51%; width: 92%; }
   .corner { width: 1rem; height: 1rem; }
   .scene-meter i { width: .9rem; }
   .constellations { opacity: .32; }
+}
+
+@media (max-width: 375px), (max-height: 640px) and (max-width: 640px) {
+  .scene { --star-y: 31%; --frame-x: 1rem; --frame-y: 1.1rem; }
+  .star-anchor { width: clamp(11.5rem, 48vw, 14.5rem); }
+  .verse { font-size: clamp(1.85rem, 7.6vw, 2.35rem); line-height: 1.12; }
+  .narration { top: 49%; width: 92%; }
+  .story-ornament { margin-top: .9rem; }
+  .scroll-cue { font-size: .56rem; letter-spacing: .22em; gap: .38rem; }
+}
+
+/* Custom fairytale wand cursor active on fine-pointer desktops only */
+html[data-wand-cursor="active"],
+html[data-wand-cursor="active"] body,
+html[data-wand-cursor="active"] a,
+html[data-wand-cursor="active"] button,
+html[data-wand-cursor="active"] [role="button"] {
+  cursor: none !important;
+}
+
+html[data-wand-cursor="active"] input,
+html[data-wand-cursor="active"] textarea,
+html[data-wand-cursor="active"] [contenteditable="true"] {
+  cursor: text !important;
 }
 
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {

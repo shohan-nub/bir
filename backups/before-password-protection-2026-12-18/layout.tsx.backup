@@ -1,0 +1,46 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import type { Metadata } from "next";
+import { BackgroundMusic, type MusicTrack } from "@/components/background-music/BackgroundMusic";
+import { MagicWandCursor } from "@/components/magic-wand-cursor/MagicWandCursor";
+import "./globals.css";
+
+const PLAYLIST_FILES = [
+  {
+    file: "Her_Yerde_Sen_-_Aşk_Kokusu___Rahatlatıcı_Dizi_Müziği(256k).mp3.mpeg",
+    title: "Her Yerde Sen — Aşk Kokusu",
+  },
+  {
+    file: "Those_Eyes__Instrumental_(256k).mp3.mpeg",
+    title: "Those Eyes (Instrumental)",
+  },
+  {
+    file: "Love_Story_by_Indila__Cello_Version__–_1_Hour_of_Romantic___Relaxing_Cello_Music(256k).mp3.mpeg",
+    title: "Love Story — Cello Version",
+  },
+] as const;
+
+const playlistTracks: MusicTrack[] = PLAYLIST_FILES
+  .filter(({ file }) => existsSync(join(process.cwd(), "public", file)))
+  .map(({ file, title }) => ({
+    src: `/${encodeURIComponent(file)}`,
+    title,
+  }));
+
+export const metadata: Metadata = {
+  title: "The Beginning · Scene 01",
+  description: "Somewhere, a beautiful story was waiting to begin.",
+  icons: { icon: "/north-star.svg" },
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className="antialiased">
+      <body>
+        <BackgroundMusic tracks={playlistTracks} />
+        <MagicWandCursor />
+        {children}
+      </body>
+    </html>
+  );
+}

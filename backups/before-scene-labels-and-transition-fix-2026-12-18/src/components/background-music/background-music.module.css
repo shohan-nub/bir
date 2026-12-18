@@ -1,0 +1,157 @@
+.audio {
+  display: none;
+}
+
+.controls {
+  position: fixed;
+  z-index: 40;
+  right: max(1.15rem, env(safe-area-inset-right));
+  bottom: max(1.15rem, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .28rem .42rem;
+  border-radius: 999px;
+  background: linear-gradient(145deg, rgba(31, 19, 41, 0.78), rgba(20, 12, 28, 0.72));
+  border: 1px solid rgba(233, 194, 137, 0.36);
+  box-shadow: 0 8px 24px rgba(10, 5, 18, 0.45), inset 0 1px 0 rgba(255, 236, 199, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f6dfb4;
+  transition: border-color .28s ease, box-shadow .28s ease, opacity .28s ease;
+}
+
+.controls:hover {
+  border-color: rgba(244, 212, 158, 0.62);
+  box-shadow: 0 10px 28px rgba(10, 5, 18, 0.58), 0 0 14px rgba(233, 194, 137, 0.16);
+}
+
+.controls[data-awaiting] {
+  border-color: rgba(244, 212, 158, 0.56);
+  box-shadow: 0 8px 26px rgba(10, 5, 18, 0.52), 0 0 16px rgba(233, 194, 137, 0.2);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.15rem;
+  height: 2.15rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color .22s ease, color .22s ease, transform .2s ease;
+}
+
+.promptButton {
+  gap: .42rem;
+  padding: 0 .6rem 0 .52rem;
+}
+
+.promptLabel {
+  font: 500 .64rem/1 Georgia, "Baskerville", serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff2d6;
+}
+
+.button:hover {
+  background: rgba(233, 194, 137, 0.14);
+  color: #fff4df;
+}
+
+.button:active {
+  transform: scale(0.94);
+}
+
+.button:focus-visible {
+  outline: 1.5px solid #f4d49e;
+  outline-offset: 2px;
+}
+
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2.5px;
+  width: 14px;
+  height: 12px;
+  padding-bottom: 1px;
+  pointer-events: none;
+}
+
+.bars i {
+  display: block;
+  width: 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fff1cf, #d9ab69);
+  opacity: .42;
+  transform-origin: bottom center;
+  transition: opacity .25s ease, height .25s ease;
+}
+
+.controls[data-playing] .bars i {
+  opacity: .92;
+  animation: musicPulse 1.25s ease-in-out infinite;
+}
+
+.controls[data-playing] .bars i:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.controls[data-playing] .bars i:nth-child(2) {
+  animation-delay: .22s;
+  animation-duration: 1.05s;
+}
+
+.controls[data-playing] .bars i:nth-child(3) {
+  animation-delay: .42s;
+  animation-duration: 1.35s;
+}
+
+@keyframes musicPulse {
+  0%, 100% { height: 3px; }
+  45% { height: 11px; }
+  70% { height: 6px; }
+}
+
+@media (max-width: 640px) {
+  .controls {
+    right: max(.75rem, env(safe-area-inset-right));
+    bottom: max(.8rem, env(safe-area-inset-bottom));
+    padding: .24rem .34rem;
+    gap: .18rem;
+  }
+
+  .button {
+    min-width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .promptButton {
+    padding: 0 .52rem 0 .46rem;
+  }
+
+  .promptLabel {
+    font-size: .58rem;
+    letter-spacing: .11em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls[data-playing] .bars i {
+    animation: none;
+    height: 7px;
+  }
+  .controls[data-playing] .bars i:nth-child(2) {
+    height: 10px;
+  }
+  .controls[data-playing] .bars i:nth-child(3) {
+    height: 5px;
+  }
+}

@@ -1,0 +1,104 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+.wand {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity .2s ease;
+}
+
+.wand[data-visible] {
+  opacity: 1;
+}
+
+.wandSvg {
+  display: block;
+  filter:
+    drop-shadow(0 0 4px rgba(255, 224, 152, 0.72))
+    drop-shadow(0 1px 2px rgba(18, 9, 28, 0.82));
+  transform-origin: 4px 4px;
+  transition: transform .18s ease, filter .2s ease;
+}
+
+.wand[data-interactive] .wandSvg {
+  transform: scale(1.1) rotate(-4deg);
+  filter:
+    drop-shadow(0 0 7px rgba(255, 232, 168, 0.92))
+    drop-shadow(0 0 12px rgba(203, 154, 255, 0.55))
+    drop-shadow(0 1px 2px rgba(18, 9, 28, 0.85));
+}
+
+.wand[data-clicking] .wandSvg {
+  transform: scale(0.92) rotate(5deg);
+  filter:
+    drop-shadow(0 0 10px rgba(255, 240, 186, 1))
+    drop-shadow(0 0 15px rgba(214, 166, 255, 0.68));
+}
+
+.tipHalo {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 244, 200, 0.55) 0%, rgba(214, 168, 255, 0.22) 52%, transparent 74%);
+  opacity: .65;
+  transform: scale(.85);
+  transition: transform .2s ease, opacity .2s ease;
+}
+
+.wand[data-interactive] .tipHalo {
+  opacity: 1;
+  transform: scale(1.38);
+}
+
+.wand[data-clicking] .tipHalo {
+  opacity: 1;
+  transform: scale(1.65);
+}
+
+.sparkle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  opacity: 0;
+  will-change: transform, opacity;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  background: radial-gradient(circle, #fffef2 0%, #ffe09a 58%, #e4a957 100%);
+  filter: drop-shadow(0 0 3px rgba(255, 224, 152, 0.85));
+}
+
+.sparkle[data-tone="lavender"] {
+  background: radial-gradient(circle, #fff8ff 0%, #e4c0ff 60%, #b37de6 100%);
+  filter: drop-shadow(0 0 3px rgba(206, 162, 255, 0.85));
+}
+
+@media (hover: none), (pointer: coarse) {
+  .layer {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sparkle {
+    display: none;
+  }
+  .wandSvg,
+  .tipHalo {
+    transition: none;
+  }
+}

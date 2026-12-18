@@ -15,26 +15,51 @@ export function animateTower(host: HTMLElement) {
   const stage = host.querySelector<HTMLElement>("[data-stage]")!;
   gsap.registerPlugin(ScrollTrigger);
   const media = gsap.matchMedia(stage);
-  media.add("(prefers-reduced-motion: no-preference)", () => {
-    host.dataset.animated = "";
+  media.add(
+    {
+      motion: "(prefers-reduced-motion: no-preference)",
+      mobile: "(max-width: 767px) and (max-aspect-ratio: 1/1)",
+    },
+    (context) => {
+      if (!context.conditions?.motion) return;
+      const isMobile = Boolean(context.conditions.mobile);
+      host.dataset.animated = "";
     const air = createGardenAir(stage.querySelector<HTMLCanvasElement>("[data-air]")!);
     const camera = stage.querySelector<SVGElement>("[data-camera]")!;
     camera.setAttribute("transform", "translate(1024 610) scale(1.32) translate(-960 -640)");
 
+    const state: { film?: gsap.core.Timeline; trigger?: ScrollTrigger } = {};
+    const syncEntered = () => {
+      const entered = (state.trigger?.progress ?? 0) > 0 || (state.film?.progress() ?? 0) > 0;
+      host.toggleAttribute("data-entered", entered);
+    };
     const tick = (time: number) => air?.tick(time);
     const sync = (trigger: ScrollTrigger) => {
-      host.toggleAttribute("data-entered", trigger.progress > 0);
+      state.trigger = trigger;
+      syncEntered();
       if (trigger.isActive) gsap.ticker.add(tick);
       else gsap.ticker.remove(tick);
     };
-    const film = gsap.timeline({defaults: {ease: "sine.inOut"}, scrollTrigger: {
-      trigger: host, pin: stage, start: "top top", end: () => "+=" + stage.offsetHeight * 8.5 * adventureEnd / 190,
-      scrub: .6, invalidateOnRefresh: true, onRefresh: sync, onToggle: sync,
-      onUpdate: self => host.toggleAttribute("data-entered", self.progress > 0),
-    }});
+    const film = gsap.timeline({
+      defaults: {ease: "sine.inOut"},
+      onUpdate: syncEntered,
+      scrollTrigger: {
+        trigger: host, pin: stage, start: "top top", end: () => "+=" + stage.offsetHeight * 8.5 * adventureEnd / 190,
+        scrub: .55, invalidateOnRefresh: true, onRefresh: sync, onToggle: sync,
+        onUpdate(self) {
+          state.trigger = self;
+          syncEntered();
+        },
+      },
+    });
+    state.film = film;
     film.set("[data-ground-princess], [data-walk]", {opacity: 0}, 0)
       .set("[data-balcony-princess]", {opacity: 1}, 0)
-      .fromTo("[data-entry]", {opacity: 1}, {opacity: 0, duration: 5}, 0)
+      .set("[data-tower-bg]", {autoAlpha: 1}, 0)
+      // Match EnchantedGarden's closing petal-light scale (1.06) and hold briefly
+      // at t=0..0.4 so forward and reverse seams never flash or snap in scale.
+      .set("[data-entry]", {opacity: 1, scale: 1.06}, 0)
+      .to("[data-entry]", {opacity: 0, scale: 1.1, duration: 5.2, ease: "sine.inOut"}, .4)
       .to("[data-mist]", {xPercent: 8, duration: 135}, 0)
       .to("[data-enter]", {opacity: 1, duration: 2}, 75)
       .to("[data-enter]", {opacity: 0, duration: 2}, 87)
@@ -53,12 +78,18 @@ export function animateTower(host: HTMLElement) {
       .to("[data-ground-princess]", {opacity: 1, duration: 2}, 145)
       .to("[data-glance]", {opacity: 0, duration: 2}, 148)
       .to("[data-close]", {opacity: 1, duration: 2}, 148)
-      .to("[data-tower-heading]", {opacity: 0, duration: 2}, 165);
-    addArchAdventure(film);
+      // Deactivate the tower background once Chapter I is fully opaque so no
+      // textless tower frame ever lingers or bleeds through later chapters.
+      .set("[data-tower-bg]", {autoAlpha: 0}, 163.5);
+    addArchAdventure(film, isMobile);
     if (air) film.to(air.wind, {life: .55, travel: .5, duration: 8}, 0)
       .to(air.wind, {life: 1, travel: 1, duration: 13}, 124);
 
+    // Recalculate all ScrollTrigger boundaries once all overlapping sections have mounted.
+    const refreshId = requestAnimationFrame(() => ScrollTrigger.refresh());
+
     return () => {
+      cancelAnimationFrame(refreshId);
       gsap.ticker.remove(tick);
       air?.dispose();
       camera.removeAttribute("transform");

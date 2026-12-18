@@ -36,7 +36,7 @@ export function LoveLetterContent() {
 
   useEffect(() => {
     let active = true;
-    fetch("/Khadijah_Birthday_Letter.md", {cache: "no-store"})
+    fetch("/api/love-letter", {cache: "no-store"})
       .then((response) => {
         if (!response.ok) throw new Error(`Letter unavailable (${response.status})`);
         return response.text();

@@ -143,19 +143,25 @@
 .dusk { opacity: 0; background: linear-gradient(135deg, #392437, #37212f 50%, #68432d); }
 .sweep { transform-origin: 48% 68%; }
 
-@media (max-width: 720px) and (orientation: portrait) {
+@media (max-width: 900px) and (orientation: portrait) {
   .land { background-position: 58% 50%; }
   .afterglow::before { top: 34.5%; }
-  .portrait { top: 26svh; bottom: auto; height: min(38svh, 80vw); right: -3%; }
+  .portrait { top: 22svh; bottom: auto; height: min(40svh, 76vw); right: -2%; }
   .shade {
-    background: linear-gradient(0deg, #26182eee 2%, #27182fa3 20%, transparent 48%),
+    background: linear-gradient(0deg, #26182eee 2%, #27182fa3 24%, transparent 52%),
       linear-gradient(180deg, #28192d9c, transparent 25%);
   }
   .heading { gap: .6rem; }
   .heading h2 { font-size: .62rem; gap: .65rem; letter-spacing: .15em; max-width: 30rem; }
   .heading h2 i { flex-basis: 1rem; }
-  .narration { left: 7%; top: auto; bottom: 8%; width: 88%; translate: none; }
-  .narration p { font-size: clamp(2.5rem, 8.2vw, 4.3rem); max-width: 16ch; }
+  .narration { left: 7%; top: auto; bottom: 8%; width: 86%; translate: none; }
+  .narration p { font-size: clamp(2.25rem, 7.6vw, 4rem); max-width: 16ch; }
+}
+
+@media (max-width: 375px) and (orientation: portrait), (max-height: 640px) and (orientation: portrait) {
+  .portrait { top: 18svh; height: min(36svh, 72vw); }
+  .narration { bottom: 7%; width: 88%; }
+  .narration p { font-size: clamp(1.8rem, 7.4vw, 2.3rem); line-height: 1.08; }
 }
 
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
@@ -173,7 +179,7 @@
 .host:not([data-overlap]) .narration p { grid-area: auto; }
 .host:not([data-overlap]) .narration p + p { font-size: clamp(1.85rem, 3.1vw, 3.8rem); }
 
-@media (max-width: 720px) and (orientation: portrait) {
+@media (max-width: 900px) and (orientation: portrait) {
   .host:not([data-overlap]) .narration { margin-left: 7%; padding: 65svh 0 3rem; gap: 1rem; }
-  .host:not([data-overlap]) .portrait { top: 26svh; bottom: auto; height: min(38svh, 80vw); right: -3%; }
+  .host:not([data-overlap]) .portrait { top: 22svh; bottom: auto; height: min(38svh, 76vw); right: -2%; }
 }
